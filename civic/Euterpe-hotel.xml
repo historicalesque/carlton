@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://historicalesque.github.io/carlton/schema/carlton.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" type="unknown" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Euterpe hotel</title>
+        <respStmt key="community">
+          <resp>Credited as</resp>
+          <name>Community Contribution</name>
+        </respStmt>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Carlton Common Ground</publisher>
+        <idno type="entry">Euterpe-hotel</idno>
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <listBibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1872">Sands &amp; McDougall Directory, 1872, p. 102: Euterpe hotel, Wray, F.</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1873">Sands &amp; McDougall Directory, 1873, p. 107: Euterpe hotel, Wray, F.</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1874">Sands &amp; McDougall Directory, 1874, p. 105: Euterpe hotel, Tobin, Jas.</ref></bibl>
+        </listBibl>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc status="draft">
+      <change when="2026-12-01" type="created">Contributed through the contribution form.</change>
+    </revisionDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div type="detail">
+        <p>Euterpe hotel stood north off Pelham Street and west off Bouverie Street and is recorded in the directories three times from 1872 to 1874.</p>
+      </div>
+    </body>
+  </text>
+</TEI>
