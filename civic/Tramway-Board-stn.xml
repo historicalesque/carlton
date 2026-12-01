@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://historicalesque.github.io/carlton/schema/carlton.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" type="unknown" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Tramway Board stn</title>
+        <respStmt key="community">
+          <resp>Credited as</resp>
+          <name>Community Contribution</name>
+        </respStmt>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Carlton Common Ground</publisher>
+        <idno type="entry">Tramway-Board-stn</idno>
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <listBibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1930">Sands &amp; McDougall Directory, 1930, p. 199: Tramway Board stn</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1935">Sands &amp; McDougall Directory, 1935, p. 198: Tramway Board stn</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1940">Sands &amp; McDougall Directory, 1940, p. 221: Tramway Board stn</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1945">Sands &amp; McDougall Directory, 1945, p. 219: Tramway Board stn</ref></bibl>
+        </listBibl>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc status="draft">
+      <change when="2026-12-01" type="created">Contributed through the contribution form.</change>
+    </revisionDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div type="detail">
+        <p>Melbourne Metropolitan and Tramways Board substation was built in 1923 on the corner of Queensberry street and Pelham street. The substation is a significant piece of historical architecture during the interwar period and is an example of Melbourne's history of electricity for the development of trams.</p>
+      </div>
+    </body>
+    <back>
+      <div type="bibliography">
+        <listBibl>
+          <bibl><ref target="https://mvga-prod-files.s3.ap-southeast-4.amazonaws.com/public/2024-07/city-north-heritage-review2.pdf">https://mvga-prod-files.s3.ap-southeast-4.amazonaws.com/public/2024-07/city-north-heritage-review2.pdf</ref></bibl>
+        </listBibl>
+      </div>
+    </back>
+  </text>
+</TEI>
