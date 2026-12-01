@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://historicalesque.github.io/carlton/schema/carlton.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" type="unknown" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Bowling green</title>
+        <respStmt key="community">
+          <resp>Credited as</resp>
+          <name>Community Contribution</name>
+        </respStmt>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Carlton Common Ground</publisher>
+        <idno type="entry">Bowling-green</idno>
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <listBibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1890">Sands &amp; McDougall Directory, 1890, p. 131: Bowling green</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1895">Sands &amp; McDougall Directory, 1895, p. 150: Bowling green</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1900">Sands &amp; McDougall Directory, 1900, p. 184: Bowling green</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1920">Sands &amp; McDougall Directory, 1920, p. 208: Bowling green</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1925">Sands &amp; McDougall Directory, 1925, p. 237: Bowling green</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1935">Sands &amp; McDougall Directory, 1935, p. 196: Bowling green</ref></bibl>
+        </listBibl>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc status="draft">
+      <change when="2026-12-01" type="created">Contributed through the contribution form.</change>
+    </revisionDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div type="detail">
+        <p>The establishment of a Bowling green west of Leicester street on University square was important in the development of community life in south Carlton.</p>
+        <p>An excerpt from the <hi rend="italic">North Melbourne Advertiser </hi>on the <hi rend="italic">26th of March 1875</hi> details a meeting held at <hi rend="italic">Carlton Inn </hi>on the importance of establishing a 'bowling green' on 'University 'Square'.</p>
+        <p>Here is a link to the excerpt <ref target="https://trove.nla.gov.au/newspaper/article/71566676?searchTerm=%22Carlton%20Inn%22">https://trove.nla.gov.au/newspaper/article/71566676?searchTerm=%22Carlton%20Inn%22</ref></p>
+        <p>This meeting at <hi rend="italic">Carlton inn </hi>to discuss the prospect of a Bowling green at University Square is another example of the prosperous community engagement in south Carlton.</p>
+      </div>
+    </body>
+  </text>
+</TEI>
