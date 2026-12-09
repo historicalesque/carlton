@@ -85,6 +85,14 @@ sitemap: false
 
     .pre { color: var(--ink-faint); font-size: 15px; margin-bottom: 10px; }
     .pre .ws { display: block; font-family: var(--font-serif); font-style: italic; color: var(--moss); font-size: 18px; margin-bottom: 2px; }
+    .srcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .src input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .src { position: relative; }
+    .src span { display: block; text-align: center; font-family: var(--font-serif); font-size: clamp(1.1rem, 4vw, 1.35rem); padding: 22px 6px; background: #fff;
+      border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; }
+    .src input:checked + span { border: 2px solid var(--moss); background: var(--paper-deep); }
+    .src input:checked + span::after { content: '✓'; position: absolute; top: 6px; right: 10px; font-size: 15px; color: var(--moss); }
+    .src input:focus-visible + span { outline: 2px solid var(--moss); outline-offset: 2px; }
     .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 34px 12px; background: #fff; color: var(--ink);
       border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -141,17 +149,25 @@ sitemap: false
       </div>
     </section>
 
-    <section class="slide" data-step="story" data-label="Story" hidden>
-      <h1 tabindex="-1" data-t="storyQ"></h1>
-      <label class="sr" for="story">The story</label>
-      <textarea id="story" rows="8" placeholder="A few sentences is plenty."></textarea>
-      <p class="problem" id="storyProblem" role="alert" hidden></p>
+    <section class="slide" data-step="sources" data-label="How" hidden>
+      <h1 tabindex="-1">How do you know?</h1>
+      <div class="srcs">
+        <label class="src"><input type="checkbox" id="srcMemory"><span>Memory</span></label>
+        <label class="src"><input type="checkbox" id="srcTrove"><span>Trove</span></label>
+        <label class="src"><input type="checkbox" id="srcOther"><span>Other</span></label>
+      </div>
+      <div class="stack links">
+        <div id="troveBox" hidden><label class="sr" for="trove">Trove link</label><input type="text" id="trove" placeholder="Trove link" inputmode="url"></div>
+        <div id="otherBox" hidden><label class="sr" for="other">Other source</label><input type="text" id="other" placeholder="Link, or where you found it"></div>
+      </div>
+      <p class="problem" id="howProblem" role="alert" hidden></p>
     </section>
 
-    <section class="slide" data-step="sources" data-label="How" hidden>
-      <h1 tabindex="-1">Where did you find this?</h1>
-      <label class="sr" for="sources">Sources, one per line</label>
-      <textarea id="sources" rows="5" placeholder="Optional. One per line, e.g.&#10;Argus, 7 December 1859, p. 3&#10;Family memory"></textarea>
+    <section class="slide" data-step="story" data-label="Why" hidden>
+      <h1 tabindex="-1" data-t="storyQ"></h1>
+      <label class="sr" for="story">The story</label>
+      <textarea id="story" rows="8" placeholder="Tell the story. A few sentences is plenty."></textarea>
+      <p class="problem" id="storyProblem" role="alert" hidden></p>
     </section>
 
     <section class="slide" data-step="you" data-label="You" hidden>
@@ -195,8 +211,8 @@ sitemap: false
   const form = $('wizard');
   const slides = [...document.querySelectorAll('.slide')];
   const KEY = 'cg-add-an-entry-v1';
-  const FIELDS = ['name', 'born', 'died', 'address', 'job', 'story', 'sources', 'contact', 'licence'];
-  const PROBLEMS = ['nameProblem', 'storyProblem', 'youProblem', 'sendProblem'];
+  const FIELDS = ['name', 'born', 'died', 'address', 'job', 'story', 'srcMemory', 'srcTrove', 'trove', 'srcOther', 'other', 'contact', 'licence'];
+  const PROBLEMS = ['nameProblem', 'howProblem', 'storyProblem', 'youProblem', 'sendProblem'];
   // The contribution form's Apps Script (apps-script/Code.gs)
   const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
@@ -208,23 +224,23 @@ sitemap: false
       nameQ: 'Who are you adding?', namePh: 'Full name, e.g. Ellen Hogan',
       yearsQ: 'When did {n} live?', fromLabel: 'Born', fromPh: 'Born (optional)', toLabel: 'Died', toPh: 'Died (optional)',
       lifeQ: 'Where did {n} live?', addressPh: 'Address (optional)', jobLabel: 'Occupation', jobPh: 'Occupation (optional)',
-      storyQ: 'What do you know about {n}?'
+      storyQ: 'Why remember {n}?'
     },
     place: {
       nameQ: 'Which place?', namePh: 'Name, e.g. Trades Hall',
       yearsQ: 'When was it there?', fromLabel: 'Built', fromPh: 'Built (optional)', toLabel: 'Gone', toPh: 'Gone (optional)',
       lifeQ: 'Where is it?', addressPh: 'Address (optional)', jobLabel: 'Use', jobPh: 'Use (optional)',
-      storyQ: 'What do you know about {n}?'
+      storyQ: 'Why remember {n}?'
     },
     org: {
       nameQ: 'What was it called?', namePh: 'Name, e.g. Carlton Brewery',
       yearsQ: 'When was it open?', fromLabel: 'Opened', fromPh: 'Opened (optional)', toLabel: 'Closed', toPh: 'Closed (optional)',
       lifeQ: 'Where was it?', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
-      storyQ: 'What do you know about {n}?'
+      storyQ: 'Why remember {n}?'
     },
     topic: {
       nameQ: 'What\'s the topic?', namePh: 'e.g. The 1880s land boom',
-      storyQ: 'What should people know?'
+      storyQ: 'Why does it matter?'
     }
   };
   const SHORT = { person: 'them', place: 'it', org: 'it', topic: 'it' };
@@ -235,6 +251,16 @@ sitemap: false
   // Same file-name rule as the contribution form and apps-script/Code.gs
   const fileNameOf = (t) => String(t).trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9_\-]/g, '').replace(/--+/g, '-');
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // How do you know? The buttons become ordinary references behind the scenes
+  const isUrl = (t) => /^https?:\/\/\S+$/i.test(t);
+  function sourcesOf() {
+    const out = [];
+    if ($('srcMemory').checked) out.push({ text: 'Personal memory of the contributor' });
+    if ($('srcTrove').checked && val('trove')) out.push({ text: 'Trove', href: val('trove') });
+    if ($('srcOther').checked && val('other')) out.push(isUrl(val('other')) ? { href: val('other') } : { text: val('other') });
+    return out;
+  }
 
   function collect() {
     const name = val('name').replace(/\s+/g, ' ');
@@ -250,8 +276,7 @@ sitemap: false
       otherNames: [], legalStatuses: [], chronology: [], relations: [], recordSources: [],
       places: dated && val('address') ? [{ address: val('address') }] : [],
       occupations: dated && val('job') ? [{ term: val('job') }] : [],
-      sources: val('sources').split('\n').map((t) => t.trim()).filter(Boolean)
-        .map((t) => (/^https?:\/\/\S+$/.test(t) ? { href: t } : { text: t })),
+      sources: sourcesOf(),
       summary: '',
       articleHtml: val('story').split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join(''),
       note: 'Contributed through the Add an entry page'
@@ -293,6 +318,8 @@ sitemap: false
     $('address').placeholder = t.addressPh || '';
     $('job').placeholder = t.jobPh || '';
     $('jobBox').hidden = !t.jobPh;
+    $('troveBox').hidden = !$('srcTrove').checked;
+    $('otherBox').hidden = !$('srcOther').checked;
     document.querySelectorAll('.kind').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
   }
 
@@ -308,6 +335,12 @@ sitemap: false
         } catch (e) { /* the editors will catch a clash */ }
       }
       if (taken) return { el: 'nameProblem', focus: 'name', text: `${val('name')} is already on the site. `, link: `civic?id=${encodeURIComponent(taken)}` };
+    }
+    if (step === 'sources') {
+      if ($('srcTrove').checked && !/^https?:\/\/(\w+\.)?trove\.nla\.gov\.au\//i.test(val('trove'))) {
+        return { el: 'howProblem', focus: 'trove', text: val('trove') ? 'That isn\'t a Trove link.' : 'Paste the Trove link.' };
+      }
+      if ($('srcOther').checked && !val('other')) return { el: 'howProblem', focus: 'other', text: 'Add a link, or where you found it.' };
     }
     if (step === 'story' && !val('story')) return { el: 'storyProblem', focus: 'story', text: 'Write a sentence or two.' };
     if (step === 'you') {
@@ -370,7 +403,7 @@ sitemap: false
   function nextLabel() {
     const slide = route()[current];
     const step = slide.dataset.step;
-    const empty = ![...slide.querySelectorAll('input, textarea')].some((i) => i.value.trim());
+    const empty = ![...slide.querySelectorAll('input, textarea')].some((i) => (i.type === 'checkbox' ? i.checked : i.value.trim()));
     $('nextBtn').textContent = step === 'check' ? (ENDPOINT ? 'Send' : 'Finish') : step === 'done' ? 'Add another'
       : OPTIONAL.includes(step) && empty ? 'Skip' : 'Next';
   }
@@ -437,8 +470,15 @@ sitemap: false
     if (e.key === 'Enter' && e.target.matches('input[type="text"]')) { e.preventDefault(); next(); }
   });
   form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('input', () => { save(); nextLabel(); });
+  form.addEventListener('input', () => { save(); nextLabel(); PROBLEMS.forEach((id) => { $(id).hidden = true; }); });
   form.addEventListener('change', save);
+  // Ticking Trove or Other opens its box
+  ['srcTrove', 'srcOther'].forEach((id) => $(id).addEventListener('change', () => {
+    applyText();
+    nextLabel();
+    const box = $(id === 'srcTrove' ? 'trove' : 'other');
+    if ($(id).checked) box.focus();
+  }));
   show(slides[0]);
 })();
 </script>
