@@ -12,9 +12,11 @@ sitemap: false
   engines are asked not to list it. It builds the entry with the contribution
   form's TEI builder (scripts/tei.js) and shows it as the site would.
 
-  Interface only for now: Finish sends nothing. To connect it, POST the built
-  XML to contribution_endpoint (_config.yml) as _layouts/form.html does
-  (formVersion 3, xml, contact, website honeypot, newEntry: true).
+  Finish sends the entry to contribution_endpoint (_config.yml), the same
+  Apps Script the contribution form uses (_layouts/form.html), with the same
+  message: formVersion 3, xml, contact, website honeypot, newEntry: true.
+  The script opens a pull request and adds a row to the submissions sheet.
+  Without an endpoint, Finish only shows the thank-you slide.
 
   Answers are kept in this browser (localStorage) until Finish.
 {% endcomment -%}
@@ -158,12 +160,16 @@ sitemap: false
     <section class="slide wide" data-step="check" data-label="Check" hidden>
       <h1 tabindex="-1">Look right?</h1>
       <div id="pvEntry"></div>
+      <p class="problem" id="sendProblem" role="alert" hidden></p>
     </section>
 
     <section class="slide" data-step="done" hidden>
       <h1 tabindex="-1">Thank you!</h1>
-      <p class="note">Preview only: nothing was sent.</p>
+      <p class="note" id="doneNote">The editors will read it soon.</p>
     </section>
+
+    <!-- Left empty by people; bots that fill it are ignored by the script -->
+    <div class="sr" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
 
     <div class="bar" id="bar">
       <button type="button" class="btn back" id="backBtn">← Back</button>
@@ -184,7 +190,9 @@ sitemap: false
   const slides = [...document.querySelectorAll('.slide')];
   const KEY = 'cg-add-an-entry-v1';
   const FIELDS = ['name', 'born', 'died', 'address', 'job', 'story', 'sources', 'contact', 'licence'];
-  const PROBLEMS = ['nameProblem', 'storyProblem', 'youProblem'];
+  const PROBLEMS = ['nameProblem', 'storyProblem', 'youProblem', 'sendProblem'];
+  // The contribution form's Apps Script (apps-script/Code.gs)
+  const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
   let kind = '';
 
@@ -349,16 +357,57 @@ sitemap: false
     const slide = route()[current];
     const step = slide.dataset.step;
     const empty = ![...slide.querySelectorAll('input, textarea')].some((i) => i.value.trim());
-    $('nextBtn').textContent = step === 'check' ? 'Finish' : step === 'done' ? 'Add another'
+    $('nextBtn').textContent = step === 'check' ? (ENDPOINT ? 'Send' : 'Finish') : step === 'done' ? 'Add another'
       : OPTIONAL.includes(step) && empty ? 'Skip' : 'Next';
+  }
+
+  // Sends the entry the same way the contribution form does
+  let sending = false;
+  async function send() {
+    if (!ENDPOINT) { $('doneNote').textContent = 'Preview only: nothing was sent.'; return true; }
+    if (sending) return false;
+    const entry = collect();
+    const xml = TEIEntry.build(entry);
+    const bad = TEIEntry.check(entry).find((c) => c.level === 'error');
+    if (bad) { showProblem({ el: 'sendProblem', focus: 'nextBtn', text: bad.text }); return false; }
+    sending = true;
+    $('nextBtn').disabled = true;
+    $('nextBtn').textContent = 'Sending…';
+    showProblem(null);
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          formVersion: 3, xml, targetId: '', website: $('website').value,
+          // Goes to the private submissions sheet only, never into the entry
+          contact: val('contact'),
+          records: [],
+          newEntry: true
+        })
+      });
+      const result = await res.json();
+      if (result.status !== 'success') throw new Error(result.message || 'It wasn\'t accepted.');
+      return true;
+    } catch (err) {
+      showProblem({ el: 'sendProblem', focus: 'nextBtn', text: `Didn't send: ${err.message} Please try again.` });
+      return false;
+    } finally {
+      sending = false;
+      $('nextBtn').disabled = false;
+      nextLabel();
+    }
   }
 
   async function next() {
     const steps = route();
     const step = steps[current].dataset.step;
     if (step === 'done') { kind = ''; return show(steps[0]); }
-    // Interface only: Finish sends nothing yet
-    if (step === 'check') { clear(); return show(steps[current + 1]); }
+    if (step === 'check') {
+      const ok = await send();
+      if (ok) { clear(); show(steps[current + 1]); }
+      return;
+    }
     const p = await problem(step);
     showProblem(p);
     if (!p) show(steps[current + 1]);
