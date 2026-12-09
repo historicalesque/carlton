@@ -102,6 +102,7 @@ With `preview=true`, `id` can be a full URL, such as a raw file on a pull-reques
 | `_layouts/entry.html` | Fetches and renders one entry (TEI, or EAC-CPF for any older file), and adds the contribution form. |
 | `_layouts/form.html` | Contribution form (Quill 1.3.6). Builds the entry as TEI. Part A is always shown: title, type, and three boxes (summary, "Tell us everything!", and references, one per line). Part B, behind the *Add more detail* switch, holds the byline credits, linked records, directory and roll citations, sources with links, and the structured fields. Part C, before Send, holds the author credit and the licence tick box that Send waits for. |
 | `_layouts/new.html` | "Start a new entry" box that redirects to `civic?id=…`. |
+| `add-a-person.html` | Step-by-step page for writing a new entry about a person, for first-time contributors. Standalone (no site menu or footer), not linked from any page and marked `noindex`. Builds the entry with `scripts/tei.js`, keeps a draft in the browser, and for now sends nothing: *Finish* only shows what would happen. To connect it, post the XML to `contribution_endpoint` as `_layouts/form.html` does. |
 | `_layouts/facet-list.html` | Electoral rolls listings. |
 | `_layouts/map.html`, `_layouts/map3d.html` | 2D Leaflet map and 3D three.js map. |
 | `scripts/map-common.js`, `_includes/map-details-modal.html` | Functions and the details popup shared by both maps. |
