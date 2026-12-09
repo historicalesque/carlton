@@ -93,6 +93,8 @@ sitemap: false
     .src input:checked + span { border: 2px solid var(--moss); background: var(--paper-deep); }
     .src input:checked + span::after { content: '✓'; position: absolute; top: 6px; right: 10px; font-size: 15px; color: var(--moss); }
     .src input:focus-visible + span { outline: 2px solid var(--moss); outline-offset: 2px; }
+    .more { font-size: 15px; color: var(--ink-faint); margin-top: 22px; }
+    .more a { color: var(--moss); }
     .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 34px 12px; background: #fff; color: var(--ink);
       border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -161,12 +163,13 @@ sitemap: false
         <div id="otherBox" hidden><label class="sr" for="other">Other source</label><input type="text" id="other" placeholder="Link, or where you found it"></div>
       </div>
       <p class="problem" id="howProblem" role="alert" hidden></p>
+      <p class="more">More than one source? <a href="form?from=wizard" id="toForm">Try our advanced contribution form.</a></p>
     </section>
 
     <section class="slide" data-step="story" data-label="Why" hidden>
       <h1 tabindex="-1" data-t="storyQ"></h1>
       <label class="sr" for="story">The story</label>
-      <textarea id="story" rows="8" placeholder="Tell the story. A few sentences is plenty."></textarea>
+      <textarea id="story" rows="8" placeholder="A few sentences is plenty."></textarea>
       <p class="problem" id="storyProblem" role="alert" hidden></p>
     </section>
 
@@ -224,23 +227,23 @@ sitemap: false
       nameQ: 'Who are you adding?', namePh: 'Full name, e.g. Ellen Hogan',
       yearsQ: 'When did {n} live?', fromLabel: 'Born', fromPh: 'Born (optional)', toLabel: 'Died', toPh: 'Died (optional)',
       lifeQ: 'Where did {n} live?', addressPh: 'Address (optional)', jobLabel: 'Occupation', jobPh: 'Occupation (optional)',
-      storyQ: 'Why remember {n}?'
+      storyQ: 'Why? Tell us the story.'
     },
     place: {
       nameQ: 'Which place?', namePh: 'Name, e.g. Trades Hall',
       yearsQ: 'When was it there?', fromLabel: 'Built', fromPh: 'Built (optional)', toLabel: 'Gone', toPh: 'Gone (optional)',
       lifeQ: 'Where is it?', addressPh: 'Address (optional)', jobLabel: 'Use', jobPh: 'Use (optional)',
-      storyQ: 'Why remember {n}?'
+      storyQ: 'Why? Tell us the story.'
     },
     org: {
       nameQ: 'What was it called?', namePh: 'Name, e.g. Carlton Brewery',
       yearsQ: 'When was it open?', fromLabel: 'Opened', fromPh: 'Opened (optional)', toLabel: 'Closed', toPh: 'Closed (optional)',
       lifeQ: 'Where was it?', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
-      storyQ: 'Why remember {n}?'
+      storyQ: 'Why? Tell us the story.'
     },
     topic: {
       nameQ: 'What\'s the topic?', namePh: 'e.g. The 1880s land boom',
-      storyQ: 'Why does it matter?'
+      storyQ: 'Why? Tell us the story.'
     }
   };
   const SHORT = { person: 'them', place: 'it', org: 'it', topic: 'it' };
@@ -473,6 +476,16 @@ sitemap: false
   form.addEventListener('input', () => { save(); nextLabel(); PROBLEMS.forEach((id) => { $(id).hidden = true; }); });
   form.addEventListener('change', save);
   // Ticking Trove or Other opens its box
+  // One source here; the full form takes more
+  const SRC = ['srcMemory', 'srcTrove', 'srcOther'];
+  SRC.forEach((id) => $(id).addEventListener('change', () => {
+    if ($(id).checked) SRC.filter((o) => o !== id).forEach((o) => { $(o).checked = false; });
+    save();
+  }));
+  // Carries what's been written so far into the contribution form (read by _layouts/form.html)
+  $('toForm').addEventListener('click', () => {
+    try { sessionStorage.setItem('cg-wizard-handoff', JSON.stringify({ xml: TEIEntry.build(collect()), contact: val('contact') })); } catch (e) { /* the form opens empty */ }
+  });
   ['srcTrove', 'srcOther'].forEach((id) => $(id).addEventListener('change', () => {
     applyText();
     nextLabel();

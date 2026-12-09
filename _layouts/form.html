@@ -1657,6 +1657,18 @@
   applyKindLabels();
   updateCounts();
 
+  // From the Add an entry wizard (/wizard): ?from=wizard, with what was written there kept in this tab
+  if (!ENTRY && !REVIEW && !targetId && urlParams.get('from') === 'wizard') {
+    try {
+      const handoff = JSON.parse(sessionStorage.getItem('cg-wizard-handoff') || 'null');
+      if (handoff && handoff.xml) {
+        fillForm(TEIEntry.parse(handoff.xml));
+        if (handoff.contact) $('contactDetails').value = handoff.contact;
+        markPrefilled();
+      }
+    } catch (e) { /* start with an empty form */ }
+  }
+
   // Inside an iframe, tell the entry page how tall the form is, so it can size
   // the iframe to fit (the "contribution-form-height" listener in _layouts/entry.html)
   function reportHeight() {
