@@ -1,24 +1,20 @@
 ---
 layout: null
-title: "Write about a person, step by step"
+title: "Add a person"
 sitemap: false
 ---
 {%- comment %}
-  A step-by-step wizard for writing a new entry about one person.
+  A few one-question slides for writing a new entry about a person.
 
-  Deliberately standalone: it doesn't use the site layout (no menu, banner or
-  footer), explains everything a first-time contributor needs on the page
-  itself, and isn't linked from any other page. Search engines are asked not
-  to list it.
+  Standalone (no site menu or footer) and not linked from any page; search
+  engines are asked not to list it. It builds the entry with the contribution
+  form's TEI builder (scripts/tei.js) and shows it as the site would.
 
-  It builds the entry with the same TEI builder as the contribution form
-  (scripts/tei.js), so the result is in the site's entry format. For now it
-  is the interface only: Finish sends nothing. To connect it later, POST the
-  built XML to contribution_endpoint (_config.yml) the way _layouts/form.html
-  does (formVersion 3, xml, contact, website honeypot, newEntry: true).
+  Interface only for now: Finish sends nothing. To connect it, POST the built
+  XML to contribution_endpoint (_config.yml) as _layouts/form.html does
+  (formVersion 3, xml, contact, website honeypot, newEntry: true).
 
-  What's typed is kept in this browser (localStorage) until the contributor
-  chooses Start again.
+  Answers are kept in this browser (localStorage) until Finish.
 {% endcomment -%}
 <!DOCTYPE html>
 <html lang="en">
@@ -26,7 +22,7 @@ sitemap: false
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Write about a person, step by step · Carlton Common Ground</title>
+  <title>Add a person · Carlton Common Ground</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -35,864 +31,258 @@ sitemap: false
   <script src="scripts/data.js?v={{ site.time | date: '%s' }}"></script>
   <script src="scripts/tei.js?v={{ site.time | date: '%s' }}"></script>
   <style>
-    body { background: var(--paper); color: var(--ink-soft); font-family: var(--font-ui); line-height: 1.6; }
-    .wz { max-width: 1040px; margin: 0 auto; padding: 24px 20px 64px; }
+    html, body { height: 100%; }
+    body { background: var(--paper); color: var(--ink); font-family: var(--font-ui); display: flex; flex-direction: column; }
 
-    /* Header */
-    .wz-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px;
-      border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 26px; }
-    .wz-brand { font-family: var(--font-serif); font-size: 1.05rem; color: var(--ink); }
-    .wz-brand small { display: block; font-family: var(--font-ui); font-size: 12px; color: var(--ink-faint); letter-spacing: .02em; }
-    .wz-saved { font-size: 13px; color: var(--ink-faint); }
+    .dots { display: flex; gap: 8px; justify-content: center; padding: 22px 0 0; }
+    .dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--paper-line); transition: background .2s, transform .2s; }
+    .dots span.on { background: var(--moss); transform: scale(1.3); }
+    .dots span.done { background: var(--sage-dark); }
 
-    .wz-grid { display: grid; grid-template-columns: 230px 1fr; gap: 40px; align-items: start; }
+    form { flex: 1; display: flex; flex-direction: column; }
+    .slide { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 620px; margin: 0 auto; padding: 24px 22px; }
+    .slide[hidden] { display: none; }
+    .slide.wide { max-width: 760px; justify-content: flex-start; }
 
-    /* Step list (desktop) */
-    .wz-steps { position: sticky; top: 20px; list-style: none; counter-reset: s; font-size: 14px; }
-    .wz-steps li { counter-increment: s; }
-    .wz-steps button { all: unset; box-sizing: border-box; display: flex; gap: 10px; width: 100%; padding: 6px 8px; cursor: pointer; color: var(--ink-faint); border-left: 3px solid transparent; }
-    .wz-steps button::before { content: counter(s); flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--sage-dark);
-      font-size: 12px; display: grid; place-items: center; line-height: 1; background: var(--paper); }
-    .wz-steps li:first-child button::before { content: "•"; }
-    .wz-steps li:first-child { counter-increment: none; }
-    .wz-steps button.done { color: var(--ink-soft); }
-    .wz-steps button.done::before { content: "✓"; background: var(--sage-light); border-color: var(--moss); color: var(--moss-deep); }
-    .wz-steps button[aria-current="step"] { color: var(--ink); font-weight: 600; border-left-color: var(--moss); background: var(--paper-deep); }
-    .wz-steps button[aria-current="step"]::before { background: var(--moss); border-color: var(--moss); color: var(--paper); }
-    .wz-steps button:disabled { cursor: default; opacity: .6; }
-    .wz-steps button:focus-visible { outline: 2px solid var(--moss); outline-offset: 1px; }
+    h1 { font-family: var(--font-serif); font-weight: normal; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.2; margin-bottom: 26px; }
+    h1:focus { outline: none; }
+    .sub { color: var(--ink-faint); font-size: 15px; margin: -16px 0 22px; }
 
-    /* Progress (phone) */
-    .wz-progress { display: none; margin-bottom: 18px; }
-    .wz-progress p { font-size: 13px; color: var(--ink-faint); margin-bottom: 6px; }
-    .wz-bar { height: 6px; background: var(--paper-line); border-radius: 3px; overflow: hidden; }
-    .wz-bar span { display: block; height: 100%; background: var(--moss); transition: width .2s; }
-
-    /* A step */
-    .step[hidden] { display: none; }
-    .step h1 { font-family: var(--font-serif); font-weight: normal; color: var(--ink); font-size: 1.75rem; line-height: 1.25; margin-bottom: 8px; }
-    .step h1:focus { outline: none; }
-    .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--moss); margin-bottom: 4px; }
-    .lede { font-size: 1.02rem; margin-bottom: 20px; max-width: 62ch; }
-    .step p { max-width: 66ch; }
-    .step h2 { font-family: var(--font-serif); font-weight: normal; color: var(--ink); font-size: 1.15rem; margin: 22px 0 6px; }
-    .step ul.plain { margin: 6px 0 14px 20px; }
-    .step ul.plain li { margin-bottom: 4px; }
-    .step a { color: var(--moss); }
-
-    .tip { background: var(--paper-deep); border-left: 3px solid var(--moss); padding: 10px 14px; margin: 18px 0; font-size: 14px; }
-    .tip strong { color: var(--ink); }
-    .tip p + p { margin-top: 6px; }
-    .examples { font-size: 14px; }
-    .examples dt { color: var(--ink); font-weight: 600; margin-top: 8px; }
-    .examples dd { margin-left: 0; font-family: var(--font-mono); font-size: 13.5px; }
-
-    /* Fields */
-    .field { margin-bottom: 18px; }
-    label, .label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
-    .opt { font-weight: normal; font-size: 12px; color: var(--ink-faint); margin-left: 6px; }
-    .hint { font-size: 13px; color: var(--ink-faint); margin: 0 0 6px; }
-    input[type="text"], input[type="url"], textarea, select {
-      width: 100%; font: inherit; font-size: 16px; padding: 9px 11px; background: #fff; color: var(--ink);
-      border: 1px solid var(--sage-dark); border-radius: 6px;
+    input[type="text"], textarea {
+      width: 100%; font: inherit; font-size: 20px; padding: 14px 16px; background: #fff; color: var(--ink);
+      border: 1px solid var(--sage-dark); border-radius: 10px;
     }
-    textarea { line-height: 1.55; resize: vertical; display: block; }
-    input::placeholder, textarea::placeholder { color: #8b8e74; }
-    input:focus, textarea:focus, select:focus { outline: 2px solid var(--moss); outline-offset: 1px; border-color: var(--moss); }
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
-    .check { display: flex; gap: 10px; align-items: flex-start; font-weight: normal; font-size: 15px; color: var(--ink-soft); cursor: pointer; }
-    .check input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--moss); }
-    .title-preview { font-family: var(--font-serif); font-size: 1.3rem; color: var(--ink); margin-top: 4px; }
-    .title-preview:empty::before { content: "…"; color: var(--ink-faint); }
-    .problem { border-left: 3px solid #8a2c1d; background: #f6e4dc; color: #8a2c1d; padding: 8px 12px; font-size: 14px; margin: 10px 0; }
+    textarea { font-size: 17px; line-height: 1.55; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: #9a9d84; }
+    input:focus, textarea:focus { outline: 2px solid var(--moss); outline-offset: 1px; border-color: var(--moss); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .stack { display: grid; gap: 14px; }
+    .tick { display: flex; gap: 12px; align-items: center; font-size: 16px; margin-top: 18px; cursor: pointer; }
+    .tick input { width: 22px; height: 22px; accent-color: var(--moss); flex: none; }
+    .tick a { color: var(--moss); }
+    .problem { color: #8a2c1d; font-size: 15px; margin-top: 12px; }
     .problem a { color: #8a2c1d; }
     .problem[hidden] { display: none; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-    /* Repeating rows */
-    .rows { margin: 8px 0 10px; }
-    .row { border: 1px solid var(--paper-line); background: var(--paper-deep); border-radius: 8px; padding: 12px 14px 6px; margin-bottom: 10px;
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 0 12px; }
-    .row .field { margin-bottom: 10px; grid-column: span 6; }
-    .row .field.w3 { grid-column: span 3; }
-    .row .field.w2 { grid-column: span 2; }
-    .row label { font-size: 13px; }
-    .row-foot { grid-column: span 6; display: flex; justify-content: flex-end; margin-bottom: 6px; }
-    .link-btn { all: unset; cursor: pointer; color: var(--moss); text-decoration: underline; font-size: 13px; }
-    .link-btn:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
-
-    /* Choice cards */
-    .choices { display: grid; gap: 10px; margin: 8px 0 16px; border: 0; }
-    .choice { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--paper-line); background: #fff; border-radius: 8px; padding: 12px 14px; cursor: pointer; font-weight: normal; color: var(--ink-soft); }
-    .choice:has(input:checked) { border-color: var(--moss); background: var(--sage-light); }
-    .choice input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--moss); }
-    .choice b { display: block; color: var(--ink); }
-    .choice small { display: block; font-size: 13px; color: var(--ink-faint); }
-
-    /* Buttons */
-    .nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--paper-line); }
-    .nav[hidden] { display: none; }
-    .nav .spacer { flex: 1; }
-    .btn { font: inherit; font-size: 15px; padding: 10px 20px; border-radius: 6px; cursor: pointer; border: 1px solid var(--moss); }
-    .btn.primary { background: var(--moss); color: var(--paper); }
-    .btn.primary:hover { background: var(--moss-deep); }
-    .btn.primary:disabled { opacity: .45; cursor: not-allowed; background: var(--moss); }
-    .btn.secondary { background: #fff; color: var(--moss-deep); }
-    .btn.secondary:hover { background: var(--sage-light); }
-    .btn.small { font-size: 14px; padding: 6px 14px; }
+    .bar { display: flex; gap: 12px; align-items: center; width: 100%; max-width: 620px; margin: 0 auto; padding: 0 22px 30px; }
+    .bar.wide { max-width: 760px; }
+    .bar .spacer { flex: 1; }
+    .btn { font: inherit; font-size: 17px; padding: 13px 26px; border-radius: 10px; cursor: pointer; border: 1px solid var(--moss); }
+    .btn.go { background: var(--moss); color: var(--paper); }
+    .btn.go:hover { background: var(--moss-deep); }
+    .btn.back { background: none; border-color: transparent; color: var(--moss-deep); padding-left: 4px; padding-right: 4px; }
+    .btn[hidden] { display: none; }
     .btn:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
-    .skip-note { font-size: 13px; color: var(--ink-faint); }
 
-    /* Review */
-    .checks { list-style: none; margin: 0 0 16px; font-size: 14px; }
-    .checks li { padding: 7px 12px; margin-bottom: 6px; border-left: 3px solid #C9A227; background: #FBF5E6; }
-    .checks li.error { border-left-color: #8a2c1d; background: #f6e4dc; color: #8a2c1d; }
-    .checks li.ok { border-left-color: var(--moss); background: var(--sage-light); color: var(--moss-deep); }
-    .checks button { margin-left: 6px; }
-    .summary-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 18px; }
-    .summary-table th { text-align: left; font-weight: 600; color: var(--ink); width: 34%; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--paper-line); }
-    .summary-table td { vertical-align: top; padding: 8px 0; border-bottom: 1px solid var(--paper-line); overflow-wrap: anywhere; }
-    .summary-table td .link-btn { margin-left: 8px; }
-    .summary-table .none { color: var(--ink-faint); font-style: italic; }
-    #pvEntry .pv-entry { background: #fff; border: 1px solid var(--paper-line); padding: 22px 20px; border-radius: 6px; }
-    .send-status { margin-top: 14px; padding: 10px 14px; font-size: 15px; border-left: 3px solid var(--sage-dark); background: var(--paper-deep); }
-    .send-status.ok { border-left-color: var(--moss); background: var(--sage-light); color: var(--moss-deep); }
-    .send-status.error { border-left-color: #8a2c1d; background: #f6e4dc; color: #8a2c1d; }
-    .not-connected { font-size: 14px; background: var(--paper-deep); border: 1px dashed var(--sage-dark); padding: 10px 14px; margin-bottom: 16px; }
-    details.xml summary { cursor: pointer; color: var(--moss-deep); font-size: 14px; padding: 6px 0; }
-    details.xml pre { font-family: var(--font-mono); font-size: 12px; background: var(--ink-deepest); color: var(--paper); padding: 14px; overflow: auto; max-height: 420px; }
-    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    #pvEntry .pv-entry { background: #fff; border: 1px solid var(--paper-line); padding: 22px 20px; border-radius: 10px; }
+    .note { font-size: 14px; color: var(--ink-faint); }
 
-    .done-panel { text-align: left; }
-    .done-panel h1 { margin-bottom: 12px; }
-
-    .restored { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: var(--sage-light); border-left: 3px solid var(--moss);
-      padding: 10px 14px; margin-bottom: 22px; font-size: 14px; color: var(--moss-deep); }
-    .restored[hidden] { display: none; }
-
-    @media (max-width: 820px) {
-      .wz { padding: 16px 16px 48px; }
-      .wz-grid { grid-template-columns: 1fr; gap: 0; }
-      .wz-steps { display: none; }
-      .wz-progress { display: block; }
-      .step h1 { font-size: 1.45rem; }
-      .two { grid-template-columns: 1fr; }
-      .row .field.w3, .row .field.w2 { grid-column: span 3; }
-      .nav .btn { flex: 1 1 auto; }
-      .nav .spacer { display: none; }
-      .summary-table th { width: 40%; }
-    }
-    @media (max-width: 340px) {
-      .row .field.w3, .row .field.w2 { grid-column: span 6; }
+    @media (max-width: 520px) {
+      .bar { padding-bottom: 22px; }
+      .bar .btn.go { flex: 1; }
     }
   </style>
 </head>
 <body>
-<div class="wz">
-  <header class="wz-top">
-    <p class="wz-brand">Carlton Common Ground<small>Community histories of the campus precinct, 1850s–1950s</small></p>
-    <p class="wz-saved" id="savedNote" aria-live="polite"></p>
-  </header>
+  <div class="dots" id="dots" aria-hidden="true"></div>
 
-  <div class="wz-grid">
-    <nav aria-label="Steps">
-      <ol class="wz-steps" id="stepList"></ol>
-    </nav>
+  <form id="wizard" novalidate autocomplete="off">
+    <section class="slide" data-step="name">
+      <h1 tabindex="-1">Who are you adding?</h1>
+      <label class="sr" for="name">Full name</label>
+      <input type="text" id="name" placeholder="Full name, e.g. Ellen Hogan">
+      <p class="problem" id="nameProblem" role="alert" hidden></p>
+    </section>
 
-    <main>
-      <div class="wz-progress" aria-hidden="true">
-        <p id="progressText"></p>
-        <div class="wz-bar"><span id="progressBar"></span></div>
+    <section class="slide" data-step="years" hidden>
+      <h1 tabindex="-1">When did <span data-name>they</span> live?</h1>
+      <div class="pair">
+        <div><label class="sr" for="born">Born</label><input type="text" id="born" placeholder="Born, e.g. 1831" inputmode="numeric"></div>
+        <div><label class="sr" for="died">Died</label><input type="text" id="died" placeholder="Died, e.g. 1876" inputmode="numeric"></div>
       </div>
+    </section>
 
-      <div class="restored" id="restored" hidden>
-        <span>We’ve brought back what you wrote last time on this device.</span>
-        <button type="button" class="link-btn" id="startAgainTop">Start again with a blank page</button>
+    <section class="slide" data-step="life" hidden>
+      <h1 tabindex="-1">Where did <span data-name>they</span> live, and what did they do?</h1>
+      <div class="stack">
+        <div><label class="sr" for="address">Address in Carlton</label><input type="text" id="address" placeholder="Address, e.g. 12 Pelham Street"></div>
+        <div><label class="sr" for="job">Occupation</label><input type="text" id="job" placeholder="Occupation, e.g. publican"></div>
       </div>
+    </section>
 
-      <form id="wizard" novalidate autocomplete="off">
+    <section class="slide" data-step="story" hidden>
+      <h1 tabindex="-1">What do you know about <span data-name>them</span>?</h1>
+      <label class="sr" for="story">Their story</label>
+      <textarea id="story" rows="8" placeholder="A few sentences is plenty."></textarea>
+      <p class="problem" id="storyProblem" role="alert" hidden></p>
+    </section>
 
-        <!-- 0. Welcome -->
-        <section class="step" data-step="welcome" data-title="Before you start">
-          <p class="eyebrow">Write about a person</p>
-          <h1 tabindex="-1">Tell us about someone who lived or worked in Carlton</h1>
-          <p class="lede"><em>Carlton Common Ground</em> is a community-written history of the part of Carlton, in Melbourne, that is now largely the University of Melbourne’s campus: the streets south of Grattan Street, west of Swanston Street, east of Elizabeth Street and north of Victoria Street, from the 1850s to the 1950s. Most of the houses, shops and hotels there are gone. The people who lived in them are remembered through entries like the one you’re about to write.</p>
+    <section class="slide" data-step="sources" hidden>
+      <h1 tabindex="-1">Where did you find this?</h1>
+      <label class="sr" for="sources">Sources, one per line</label>
+      <textarea id="sources" rows="5" placeholder="One per line, e.g.&#10;Argus, 7 December 1859, p. 3&#10;Family memory"></textarea>
+    </section>
 
-          <h2>What you’ll make</h2>
-          <p>An <strong>entry</strong> is a short page about one person: who they were, where they lived and worked, and what we know of their life, with a note of where each fact comes from. It can be a few sentences or several pages. A short entry with good sources is a great start, and other people can add to it later.</p>
+    <section class="slide" data-step="you" hidden>
+      <h1 tabindex="-1">Your email</h1>
+      <p class="sub">Only the editors see it.</p>
+      <label class="sr" for="contact">Email or phone</label>
+      <input type="text" id="contact" placeholder="Email or phone" autocomplete="email">
+      <label class="tick"><input type="checkbox" id="licence"> <span>I wrote this, and it can be published under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC</a></span></label>
+      <p class="problem" id="youProblem" role="alert" hidden></p>
+    </section>
 
-          <h2>Who can I write about?</h2>
-          <ul class="plain">
-            <li>Anyone who lived, worked, ran a business, went to school or worshipped in this part of Carlton between the 1850s and the 1950s: a publican, a grocer, a laundress, a child, a lodger.</li>
-            <li>Your own ancestors and relatives. Family stories are very welcome.</li>
-            <li>Please don’t write about people who are still alive without their permission, and don’t send anything on someone else’s behalf without theirs.</li>
-          </ul>
+    <section class="slide wide" data-step="check" hidden>
+      <h1 tabindex="-1">Look right?</h1>
+      <div id="pvEntry"></div>
+    </section>
 
-          <h2>How it works</h2>
-          <ul class="plain">
-            <li>This page walks you through <strong>ten short steps</strong>, one question at a time. Most people take 10 to 20 minutes.</li>
-            <li>Only the person’s name and a few words about them are needed. Every other question can be skipped: just press <em>Next</em>.</li>
-            <li>What you type is kept <strong>on this device only</strong> as you go, so you can close the page and come back later on the same device and browser.</li>
-            <li>At the end you’ll see exactly how the entry will look, then send it to the <strong>editorial collective</strong>: a group of historians, researchers and local volunteers. Nothing appears on the website until they have read it. They may edit it, combine it with what others have sent, or keep it for later, and as they are mostly volunteers it can take a while.</li>
-          </ul>
+    <section class="slide" data-step="done" hidden>
+      <h1 tabindex="-1">Thank you!</h1>
+      <p class="note">Preview only: nothing was sent.</p>
+    </section>
 
-          <div class="tip">
-            <p><strong>Useful to have handy</strong> (but not essential): dates of birth and death, addresses in Carlton, what they did for a living, and where you found these things, such as a newspaper article on Trove, a birth, death or marriage certificate, a Sands &amp; McDougall street directory, an electoral roll, a rate book, a cemetery record, or simply “family memory”.</p>
-          </div>
-        </section>
-
-        <!-- 1. Name -->
-        <section class="step" data-step="name" data-title="Their name" hidden>
-          <p class="eyebrow">Step 1</p>
-          <h1 tabindex="-1">What was their name?</h1>
-          <p class="lede">Write the name they were best known by in Carlton. The entry’s title is made from it, first name first.</p>
-          <div class="two">
-            <div class="field">
-              <label for="forenames">First name(s)</label>
-              <input type="text" id="forenames" name="forenames" placeholder="e.g. Ellen" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="surname">Surname</label>
-              <input type="text" id="surname" name="surname" placeholder="e.g. Hogan" autocomplete="off">
-            </div>
-          </div>
-          <p class="hint">Only know a title or an initial, such as “Mrs” or “J.”? Put that in the first-name box. Old records often spell names in different ways; choose the one you think is right and add the others below.</p>
-          <div class="field">
-            <span class="label">The entry will be called</span>
-            <p class="title-preview" id="titlePreview" aria-live="polite"></p>
-          </div>
-          <p class="problem" id="nameProblem" role="alert" hidden></p>
-
-          <h2>Did they go by any other names? <span class="opt">Optional</span></h2>
-          <p class="hint">A maiden or married name, a nickname, or a different spelling found in the records. Add the years if you know them.</p>
-          <div class="rows" data-list="otherNames"></div>
-          <button type="button" class="btn secondary small" data-add="otherNames">+ Add another name</button>
-        </section>
-
-        <!-- 2. Dates -->
-        <section class="step" data-step="dates" data-title="Born and died" hidden>
-          <p class="eyebrow">Step 2 · Optional</p>
-          <h1 tabindex="-1">When were <span data-name="they">they</span> born, and when did they die?</h1>
-          <p class="lede">A year is enough. Leave a box empty if you don’t know.</p>
-          <div class="two">
-            <div class="field">
-              <label for="born">Born</label>
-              <input type="text" id="born" name="born" placeholder="e.g. 1831" inputmode="text">
-            </div>
-            <div class="field">
-              <label for="died">Died</label>
-              <input type="text" id="died" name="died" placeholder="e.g. 1876">
-            </div>
-          </div>
-          <label class="check"><input type="checkbox" id="approx" name="approx"> <span>These dates are approximate (for example, worked out from an age at death)</span></label>
-          <div class="tip">
-            <p><strong>Ways to write a date:</strong> <code>1876</code>, <code>c. 1831</code> for “about 1831”, or a full date as year-month-day, <code>1876-03-04</code>.</p>
-            <p>A death certificate or a death notice in a newspaper usually gives an age, which lets you work out an approximate year of birth.</p>
-          </div>
-        </section>
-
-        <!-- 3. Summary -->
-        <section class="step" data-step="summary" data-title="In a sentence" hidden>
-          <p class="eyebrow">Step 3</p>
-          <h1 tabindex="-1">In a sentence or two, who was <span data-name="this person">this person</span>?</h1>
-          <p class="lede">This appears at the top of the entry and in search results, so it should tell a reader at a glance why this person belongs in Carlton’s history.</p>
-          <div class="field">
-            <label for="summary">Short description</label>
-            <textarea id="summary" name="summary" rows="4" placeholder="e.g. Ellen Hogan was publican of the Otago Hotel in Pelham Street in the mid 1870s."></textarea>
-          </div>
-          <div class="tip">
-            <p><strong>A good short description says</strong> who they were, what connected them to Carlton, and roughly when. For example:</p>
-            <dl class="examples">
-              <dd>John Cozens held the licence of the Carlton Inn on Leicester Street from 1859 to 1866.</dd>
-              <dd>Anna Kopmann ran a boarding house in Barry Street in the 1880s and raised five children there.</dd>
-            </dl>
-          </div>
-          <p class="hint">You’ll be able to tell the whole story in step 7. If you’d rather only write the story, you can leave this empty, but the entry needs at least one of the two.</p>
-        </section>
-
-        <!-- 4. Places -->
-        <section class="step" data-step="places" data-title="Where in Carlton" hidden>
-          <p class="eyebrow">Step 4 · Optional</p>
-          <h1 tabindex="-1">Where did <span data-name="they">they</span> live or work?</h1>
-          <p class="lede">Add each address in Carlton (or nearby) you know of, one at a time, with the years they were there.</p>
-          <div class="rows" data-list="places"></div>
-          <button type="button" class="btn secondary small" data-add="places">+ Add another address</button>
-          <div class="tip">
-            <p><strong>Where to look:</strong> the Sands &amp; McDougall street directories list who lived at each address, street by street, most years from the 1850s on. Electoral rolls list voters’ addresses. Rate books, certificates and newspaper notices often give an address too.</p>
-            <p>Street numbers in Carlton changed over the years, so the same house can have different numbers in different records. Write the address as the record you’re using gives it, and name the record in step 8.</p>
-          </div>
-        </section>
-
-        <!-- 5. Work -->
-        <section class="step" data-step="work" data-title="What they did" hidden>
-          <p class="eyebrow">Step 5 · Optional</p>
-          <h1 tabindex="-1">What did <span data-name="they">they</span> do for a living?</h1>
-          <p class="lede">Their occupation or trade, the business they ran, or how they spent their days. Add one per row, with years if you know them.</p>
-          <div class="rows" data-list="occupations"></div>
-          <button type="button" class="btn secondary small" data-add="occupations">+ Add another</button>
-          <div class="tip">
-            <p><strong>Use the words of the time</strong> where you can, such as publican, laundress, bootmaker, carrier or domestic servant. Unpaid work counts too: “home duties”, as the electoral rolls put it, is a perfectly good answer.</p>
-          </div>
-        </section>
-
-        <!-- 6. People -->
-        <section class="step" data-step="people" data-title="People in their life" hidden>
-          <p class="eyebrow">Step 6 · Optional</p>
-          <h1 tabindex="-1">Who were the important people in <span data-name="their">their</span> life?</h1>
-          <p class="lede">Husbands and wives, parents, children, business partners, employers. These become links to other entries on the site, now or once someone writes them.</p>
-          <div class="rows" data-list="relations"></div>
-          <button type="button" class="btn secondary small" data-add="relations">+ Add another person</button>
-          <p class="hint">Write each name first name first, as you did in step 1. You can also mention these people in the story in the next step.</p>
-        </section>
-
-        <!-- 7. Story -->
-        <section class="step" data-step="story" data-title="Their story" hidden>
-          <p class="eyebrow">Step 7</p>
-          <h1 tabindex="-1">Tell us <span data-name="their">their</span> story</h1>
-          <p class="lede">Write what you know, in your own words. A paragraph is plenty; a few pages are welcome too.</p>
-          <div class="field">
-            <label for="story">The story</label>
-            <p class="hint" id="storyHint">Leave an empty line between paragraphs.</p>
-            <textarea id="story" name="story" rows="14" aria-describedby="storyHint" placeholder="e.g. Ellen was born about 1831 in Kilkenny, Ireland, and arrived in Victoria around 1862, the year she married James Hogan…"></textarea>
-          </div>
-          <div class="tip">
-            <p><strong>Things you might cover:</strong> where they came from and when they arrived; family, marriages and children; their homes and work in Carlton; events in the newspapers; how and when they died or left Carlton.</p>
-            <p><strong>Family memories</strong> are encouraged. Please say that’s what they are, for example “my grandmother remembered…”, so readers can tell them from documented fact.</p>
-            <p><strong>Your own words, please.</strong> If you quote a newspaper or a book, put the quote in “quotation marks” and say where it comes from. Old records sometimes use words we wouldn’t use today; quote them as they are where they matter, and the editors will add context.</p>
-          </div>
-        </section>
-
-        <!-- 8. Sources -->
-        <section class="step" data-step="sources" data-title="Where you found it" hidden>
-          <p class="eyebrow">Step 8</p>
-          <h1 tabindex="-1">Where did you find this?</h1>
-          <p class="lede">List your sources, one per row, so readers and the editors can check them and find out more. If a source is online, paste its web address too.</p>
-          <div class="rows" data-list="sources"></div>
-          <button type="button" class="btn secondary small" data-add="sources">+ Add another source</button>
-          <div class="tip">
-            <p><strong>Examples of how to write a source</strong></p>
-            <dl class="examples">
-              <dt>A newspaper article (for example on Trove)</dt><dd>Argus, 7 December 1859, p. 3</dd>
-              <dt>A street directory</dt><dd>Sands &amp; McDougall Directory of Victoria, 1875</dd>
-              <dt>A birth, death or marriage record</dt><dd>Victorian death index, 4647/1876</dd>
-              <dt>A grave</dt><dd>Headstone, Melbourne General Cemetery</dd>
-              <dt>Something you were told</dt><dd>Family memory: told to me by my grandmother, Mary Smith</dd>
-            </dl>
-            <p>Not sure how to write it? Just describe it as best you can: the editors will tidy it up.</p>
-          </div>
-        </section>
-
-        <!-- 9. About you -->
-        <section class="step" data-step="you" data-title="About you" hidden>
-          <p class="eyebrow">Step 9</p>
-          <h1 tabindex="-1">How should we credit you?</h1>
-          <p class="lede">Choose how your name appears on the entry, and tell us how to reach you if the editors have a question.</p>
-          <fieldset class="choices">
-            <legend class="label">Credit</legend>
-            <label class="choice"><input type="radio" name="credit" value="community" checked>
-              <span><b>Anonymously, as a “Community Contribution”</b><small>The usual choice. Your name isn’t shown.</small></span></label>
-            <label class="choice"><input type="radio" name="credit" value="named">
-              <span><b>By my name</b><small>Good for family history or a longer piece you’ve researched yourself.</small></span></label>
-          </fieldset>
-          <div id="namedBox" hidden>
-            <div class="field">
-              <label for="authorName">Your name, as it should appear on the entry</label>
-              <input type="text" id="authorName" name="authorName" placeholder="e.g. Sam Jones" autocomplete="name">
-            </div>
-            <label class="check" style="margin-bottom:18px"><input type="checkbox" id="keep" name="keep"> <span>Keep this entry as I wrote it.<br><small class="hint">Other people won’t be able to suggest changes to it. The editors may still fix small errors, and will check with you before changing anything else.</small></span></label>
-          </div>
-
-          <div class="field">
-            <label for="contact">How can the editors contact you? <span class="opt">Required · never published</span></label>
-            <input type="text" id="contact" name="contact" placeholder="Email address or phone number" autocomplete="email">
-            <p class="hint">Only the editorial collective sees this. They won’t contact everyone, but it helps if they have a question about your entry. It isn’t added to the entry or used for anything else. The project follows the University of Melbourne’s privacy policy; to have your details removed, email <a href="mailto:ajbm@unimelb.edu.au">ajbm@unimelb.edu.au</a>.</p>
-          </div>
-
-          <h2>Permission to publish</h2>
-          <p>So that the entry can be shared, everything on the site is published under a <strong>Creative Commons Attribution-NonCommercial licence</strong> (CC BY-NC 4.0). In short: anyone, including the project, may share, copy and build on what you’ve written, as long as they credit it as you chose above and don’t use it to make money. Once you’ve sent it, this permission can’t be withdrawn, but you can always email <a href="mailto:ajbm@unimelb.edu.au">ajbm@unimelb.edu.au</a> to ask for something to be taken down. <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">Read the licence</a></p>
-          <label class="check" style="margin-top:10px"><input type="checkbox" id="licence" name="licence"> <span id="licenceText">I wrote this myself, and I agree that it may be published under CC BY-NC 4.0, credited as “Community Contribution”.</span></label>
-          <p class="problem" id="youProblem" role="alert" hidden></p>
-        </section>
-
-        <!-- 10. Review -->
-        <section class="step" data-step="review" data-title="Check your entry" hidden>
-          <p class="eyebrow">Last step</p>
-          <h1 tabindex="-1">Check your entry</h1>
-          <p class="lede">Here’s everything you’ve written. Use <em>Change</em> to go back to a step; nothing you’ve typed is lost.</p>
-          <p class="not-connected"><strong>Preview only.</strong> This page doesn’t send anything to the editors yet. Pressing <em>Finish</em> shows what happens next, and your entry stays saved on this device.</p>
-          <ul class="checks" id="checks"></ul>
-          <table class="summary-table"><tbody id="summaryRows"></tbody></table>
-
-          <h2>How it will look</h2>
-          <p class="hint">The editors may tidy it before it goes on the site.</p>
-          <div id="pvEntry"></div>
-          <details class="xml">
-            <summary>For the technically minded: the entry as a file (TEI XML)</summary>
-            <pre id="xmlOut"></pre>
-          </details>
-          <p class="hint" style="margin-top:16px">Please don’t include anything private or sensitive: once sent, think of it as semi-public, as the editorial team is large. For something sensitive, email <a href="mailto:ajbm@unimelb.edu.au">ajbm@unimelb.edu.au</a> instead.</p>
-        </section>
-
-        <!-- Sent -->
-        <section class="step done-panel" data-step="sent" hidden>
-          <p class="eyebrow">Finished</p>
-          <h1 tabindex="-1">Thank you!</h1>
-          <p class="not-connected"><strong>Preview only:</strong> nothing has been sent. Once this page is connected, your entry about <strong id="sentName"></strong> will go to the editorial collective at this point. What you wrote is still saved on this device.</p>
-          <p>When an entry is sent:</p>
-          <ul class="plain">
-            <li>The editorial collective reads every suggestion, but as they are mostly volunteers it may take them a while.</li>
-            <li>If they have a question, they’ll use the contact details you gave.</li>
-            <li>Some suggestions become entries as written, some are edited or combined with others, and some are kept for later. If yours doesn’t appear on the site, that doesn’t mean it isn’t valuable.</li>
-          </ul>
-          <div class="nav">
-            <button type="button" class="btn secondary" id="backToReview">Back to my entry</button>
-            <button type="button" class="btn secondary" id="another">Write about another person</button>
-          </div>
-        </section>
-
-        <div class="nav" id="nav">
-          <button type="button" class="btn secondary" id="backBtn">Back</button>
-          <span class="spacer"></span>
-          <span class="skip-note" id="skipNote"></span>
-          <button type="button" class="btn secondary" id="downloadBtn" hidden>Download a copy</button>
-          <button type="button" class="btn primary" id="nextBtn">Next</button>
-        </div>
-      </form>
-    </main>
-  </div>
-</div>
-
-<datalist id="occupation-terms">
-  <option value="Publican"><option value="Licensee"><option value="Grocer"><option value="Butcher"><option value="Baker">
-  <option value="Bootmaker"><option value="Tailor"><option value="Dressmaker"><option value="Laundress"><option value="Domestic servant">
-  <option value="Carpenter"><option value="Bricklayer"><option value="Labourer"><option value="Carrier"><option value="Clerk">
-  <option value="Teacher"><option value="Nurse"><option value="Midwife"><option value="Home duties"><option value="Student">
-</datalist>
-<datalist id="place-roles">
-  <option value="Residence"><option value="Business premises"><option value="Licensed premises"><option value="Place of death">
-</datalist>
-<datalist id="relation-types">
-  <option value="Spouse"><option value="Parent"><option value="Child"><option value="Sibling"><option value="Family member">
-  <option value="Business partner"><option value="Employer"><option value="Employee"><option value="Neighbour"><option value="See also">
-</datalist>
+    <div class="bar" id="bar">
+      <button type="button" class="btn back" id="backBtn">← Back</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn go" id="nextBtn">Next</button>
+    </div>
+  </form>
 
 <script>
-  // Every entry on the site, to warn before writing one that already exists
+  // Every entry on the site, to stop a second entry with the same name
   window.ENTRY_FILES = [{% for f in site.static_files %}{% if f.path contains '/civic/' and f.extname == '.xml' %}"{{ f.basename }}",{% endif %}{% endfor %}];
 </script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  const form = $('wizard');
-  const DRAFT_KEY = 'cg-person-wizard-v1';
-  const steps = [...form.querySelectorAll('.step')].filter((s) => s.dataset.step !== 'sent');
-  const sentStep = form.querySelector('[data-step="sent"]');
-  let current = 0;
-  let visited = 0;
-  let sent = false;
-
-  /* ---------- Repeating rows ---------- */
-  const YEARS = [
-    { k: 'from', label: 'From (year)', ph: 'e.g. 1862', w: 'w3' },
-    { k: 'to', label: 'To (year)', ph: 'e.g. 1876', w: 'w3' }
-  ];
-  const LISTS = {
-    otherNames: { label: 'Other name', fields: [{ k: 'name', label: 'Other name', ph: 'e.g. Ellen O’Keefe' }, ...YEARS] },
-    places: { label: 'Address', fields: [
-      { k: 'address', label: 'Address', ph: 'e.g. Otago Hotel, Pelham Street, Carlton' },
-      { k: 'role', label: 'What was it?', ph: 'e.g. Residence', list: 'place-roles', w: 'w2' },
-      { k: 'from', label: 'From (year)', ph: 'e.g. 1874', w: 'w2' },
-      { k: 'to', label: 'To (year)', ph: 'e.g. 1876', w: 'w2' }] },
-    occupations: { label: 'Occupation', fields: [{ k: 'term', label: 'Occupation or trade', ph: 'e.g. Publican', list: 'occupation-terms' }, ...YEARS] },
-    relations: { label: 'Person', fields: [
-      { k: 'name', label: 'Their name', ph: 'e.g. James Hogan', w: 'w3' },
-      { k: 'relationType', label: 'Who were they to them?', ph: 'e.g. Spouse', list: 'relation-types', w: 'w3' }] },
-    sources: { label: 'Source', fields: [
-      { k: 'text', label: 'Source', ph: 'e.g. Argus, 7 December 1859, p. 3' },
-      { k: 'href', label: 'Web address, if it’s online', ph: 'e.g. https://trove.nla.gov.au/…', type: 'url' }] }
-  };
-  let uid = 0;
-  function addRow(list, values, focus) {
-    const box = form.querySelector(`[data-list="${list}"]`);
-    const row = document.createElement('div');
-    row.className = 'row';
-    LISTS[list].fields.forEach((f) => {
-      const id = `${list}-${f.k}-${++uid}`;
-      const wrap = document.createElement('div');
-      wrap.className = `field ${f.w || ''}`;
-      const label = document.createElement('label');
-      label.htmlFor = id;
-      label.textContent = f.label;
-      const input = document.createElement('input');
-      input.type = f.type || 'text';
-      input.id = id;
-      input.dataset.k = f.k;
-      input.placeholder = f.ph || '';
-      if (f.list) input.setAttribute('list', f.list);
-      input.value = (values && values[f.k]) || '';
-      wrap.append(label, input);
-      row.append(wrap);
-    });
-    const foot = document.createElement('div');
-    foot.className = 'row-foot';
-    const rm = document.createElement('button');
-    rm.type = 'button';
-    rm.className = 'link-btn';
-    rm.textContent = `Remove this ${LISTS[list].label.toLowerCase()}`;
-    rm.addEventListener('click', () => {
-      row.remove();
-      if (!box.children.length) addRow(list);
-      save();
-    });
-    foot.append(rm);
-    row.append(foot);
-    box.append(row);
-    if (focus) row.querySelector('input').focus();
-  }
-  function readList(list) {
-    return [...form.querySelectorAll(`[data-list="${list}"] .row`)].map((row) => {
-      const out = {};
-      row.querySelectorAll('input[data-k]').forEach((i) => { out[i.dataset.k] = i.value.trim(); });
-      return out;
-    }).filter((r) => Object.values(r).some(Boolean));
-  }
-  function setList(list, rows) {
-    form.querySelector(`[data-list="${list}"]`).replaceChildren();
-    (rows && rows.length ? rows : [{}]).forEach((r) => addRow(list, r));
-  }
-  form.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => addRow(b.dataset.add, null, true)));
-  Object.keys(LISTS).forEach((l) => setList(l, []));
-
-  /* ---------- Reading the answers ---------- */
   const val = (id) => $(id).value.trim();
-  const byName = () => form.querySelector('input[name="credit"]:checked').value === 'named';
-  const fullName = () => [val('forenames'), val('surname')].filter(Boolean).join(' ').replace(/\s+/g, ' ');
-  // The site finds an entry by this file name (spaces to hyphens, other
-  // punctuation dropped), as in the contribution form and apps-script/Code.gs
-  const fileNameOf = (text) => String(text).trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9_\-]/g, '').replace(/--+/g, '-');
-  const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // One paragraph per line of the story (blank lines just separate them)
-  const storyHtml = () => val('story').split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => `<p>${escHtml(l)}</p>`).join('');
+  const form = $('wizard');
+  const slides = [...document.querySelectorAll('.slide')];
+  const QUESTIONS = slides.length - 1; // every slide but "done"
+  const KEY = 'cg-add-a-person-v1';
+  const FIELDS = ['name', 'born', 'died', 'address', 'job', 'story', 'sources', 'contact', 'licence'];
+  const PROBLEMS = ['nameProblem', 'storyProblem', 'youProblem'];
+  let current = 0;
+
+  // Same file-name rule as the contribution form and apps-script/Code.gs
+  const fileNameOf = (t) => String(t).trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9_\-]/g, '').replace(/--+/g, '-');
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function collect() {
-    const title = fullName();
-    const named = byName() && val('authorName');
+    const name = val('name').replace(/\s+/g, ' ');
+    const parts = name.split(' ');
+    const surname = parts.length > 1 ? parts.pop() : '';
     return {
-      recordId: fileNameOf(title),
-      title,
-      kind: 'person',
-      forenames: val('forenames'),
-      surname: val('surname'),
-      authors: named ? [val('authorName')] : [],
-      kept: !!(named && $('keep').checked),
-      credits: { community: !named, computerDraft: false, computerAdditions: false },
-      dates: { from: val('born'), to: val('died'), approximate: $('approx').checked },
-      otherNames: readList('otherNames'),
-      places: readList('places'),
-      occupations: readList('occupations'),
-      legalStatuses: [],
-      chronology: [],
-      relations: readList('relations').filter((r) => r.name).map((r) => ({ ...r, targetType: 'person' })),
-      sources: readList('sources'),
-      recordSources: [],
-      summary: val('summary'),
-      articleHtml: storyHtml(),
-      note: 'Contributed through the step-by-step person page'
+      recordId: fileNameOf(name), title: name, kind: 'person',
+      forenames: parts.join(' '), surname,
+      authors: [], kept: false,
+      credits: { community: true, computerDraft: false, computerAdditions: false },
+      dates: { from: val('born'), to: val('died'), approximate: false },
+      otherNames: [], legalStatuses: [], chronology: [], relations: [], recordSources: [],
+      places: val('address') ? [{ address: val('address') }] : [],
+      occupations: val('job') ? [{ term: val('job') }] : [],
+      sources: val('sources').split('\n').map((t) => t.trim()).filter(Boolean)
+        .map((t) => (/^https?:\/\/\S+$/.test(t) ? { href: t } : { text: t })),
+      summary: '',
+      articleHtml: val('story').split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join(''),
+      note: 'Contributed through the Add a person page'
     };
   }
 
-  /* ---------- Saving a draft on this device ---------- */
-  function snapshot() {
-    const fields = {};
-    form.querySelectorAll('input[id], textarea[id]').forEach((el) => {
-      if (el.closest('[data-list]')) return;
-      fields[el.id] = el.type === 'checkbox' ? el.checked : el.value;
-    });
-    const lists = {};
-    Object.keys(LISTS).forEach((l) => { lists[l] = readList(l); });
-    return { fields, lists, credit: form.querySelector('input[name="credit"]:checked').value, step: current, visited, saved: Date.now() };
-  }
-  let saveTimer;
+  /* Kept on this device until Finish */
+  const isBox = (f) => $(f).type === 'checkbox';
   function save() {
-    if (sent) return;
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      try {
-        const snap = snapshot();
-        if (!hasContent(snap)) return;
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(snap));
-        $('savedNote').textContent = 'Saved on this device';
-      } catch (e) { $('savedNote').textContent = ''; }
-    }, 300);
+    const d = {};
+    FIELDS.forEach((f) => { d[f] = isBox(f) ? $(f).checked : $(f).value; });
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* private mode */ }
   }
-  function restore(d) {
-    Object.entries(d.fields || {}).forEach(([id, v]) => {
-      const el = $(id);
-      if (!el) return;
-      if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
-    });
-    Object.keys(LISTS).forEach((l) => setList(l, (d.lists || {})[l]));
-    const r = form.querySelector(`input[name="credit"][value="${d.credit}"]`);
-    if (r) r.checked = true;
-    visited = Math.min(d.visited || 0, steps.length - 1);
+  function clear() {
+    FIELDS.forEach((f) => { if (isBox(f)) $(f).checked = false; else $(f).value = ''; });
+    try { localStorage.removeItem(KEY); } catch (e) { /* private mode */ }
   }
-  function hasContent(d) {
-    return Object.entries(d.fields || {}).some(([, v]) => v && v !== true) || Object.values(d.lists || {}).some((l) => l.length);
-  }
-  function clearAll() {
-    try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* private mode */ }
-    form.reset();
-    Object.keys(LISTS).forEach((l) => setList(l, []));
-    visited = 0;
-    sent = false;
-    $('restored').hidden = true;
-    $('savedNote').textContent = '';
-    $('nextBtn').disabled = false;
-    updateCredit();
-    updateName();
-    show(0);
-  }
-  $('startAgainTop').addEventListener('click', () => {
-    if (window.confirm('Clear everything you’ve written and start again?')) clearAll();
-  });
-  $('another').addEventListener('click', clearAll);
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    FIELDS.forEach((f) => { if (f in d) { if (isBox(f)) $(f).checked = !!d[f]; else $(f).value = d[f]; } });
+  } catch (e) { /* ignore */ }
 
-  /* ---------- The name, used throughout ---------- */
-  async function nameProblem() {
-    const title = fullName();
-    if (!title) return 'Please write at least a first name or a surname.';
-    const file = fileNameOf(title);
-    if (!file) return 'The name needs at least one letter or number.';
-    if ((window.ENTRY_FILES || []).includes(file)) {
-      return { text: `There’s already an entry called “${file.replace(/-/g, ' ')}”. If it’s the same person, please add what you know at the bottom of that entry instead: `, link: `civic?id=${encodeURIComponent(file)}`, linkText: 'open the existing entry' };
-    }
-    try {
-      const idx = await CGData.index();
-      const group = idx.files.flatMap((f) => f.linked || []).find((id) => fileNameOf(id) === file);
-      if (group) return { text: `Some street-directory or electoral-roll records are already grouped as “${group}”. If that’s the same person, you can write their entry from there: `, link: `civic?id=${encodeURIComponent(group)}`, linkText: 'start from those records' };
-    } catch (e) { /* the editors will catch a clash */ }
-    return '';
+  function firstName() {
+    const n = val('name').split(/\s+/)[0];
+    return /^(mr|mrs|miss|ms|dr|rev)\.?$/i.test(n) ? val('name') : n;
   }
-  function showProblem(el, problem) {
-    el.replaceChildren();
-    if (!problem) { el.hidden = true; return; }
-    if (typeof problem === 'string') el.textContent = problem;
-    else {
-      const a = document.createElement('a');
-      a.href = problem.link;
-      a.textContent = problem.linkText;
-      el.append(problem.text, a, '. If it’s a different person, add a middle name or initial to tell them apart.');
-    }
-    el.hidden = false;
-  }
-  function updateName() {
-    const name = fullName();
-    $('titlePreview').textContent = name;
-    const first = val('forenames') && !/^(mrs?|miss|ms|dr|rev)\.?$/i.test(val('forenames')) ? val('forenames') : name;
-    form.querySelectorAll('[data-name]').forEach((el) => {
-      const fallback = el.dataset.name;
-      if (!name) el.textContent = fallback;
-      else if (fallback === 'their') el.textContent = `${first}’s`;
-      else el.textContent = fallback === 'they' ? first : name;
-    });
-    $('nameProblem').hidden = true;
-  }
-  ['forenames', 'surname'].forEach((id) => $(id).addEventListener('input', updateName));
 
-  /* ---------- Credit ---------- */
-  function updateCredit() {
-    const named = byName();
-    $('namedBox').hidden = !named;
-    $('licenceText').textContent = named
-      ? 'I wrote this myself, and I agree that it may be published under CC BY-NC 4.0, credited to me by the name above.'
-      : 'I wrote this myself, and I agree that it may be published under CC BY-NC 4.0, credited as “Community Contribution”.';
-  }
-  form.querySelectorAll('input[name="credit"]').forEach((r) => r.addEventListener('change', () => { $('licence').checked = false; updateCredit(); }));
-  function youProblem() {
-    if (byName() && !val('authorName')) return { msg: 'Please add your name, or choose to be credited anonymously.', el: 'authorName' };
-    if (!val('contact')) return { msg: 'Please tell us how the editors can contact you. It’s never published.', el: 'contact' };
-    if (!$('licence').checked) return { msg: 'Please tick the box to give permission to publish. Without it the editors can’t use what you’ve written.', el: 'licence' };
+  async function problem(step) {
+    if (step === 'name') {
+      const file = fileNameOf(val('name'));
+      if (!file) return { el: 'nameProblem', focus: 'name', text: 'Add a name.' };
+      let taken = (window.ENTRY_FILES || []).includes(file) ? file : '';
+      if (!taken) {
+        try {
+          const idx = await CGData.index();
+          taken = idx.files.flatMap((f) => f.linked || []).find((id) => fileNameOf(id) === file) || '';
+        } catch (e) { /* the editors will catch a clash */ }
+      }
+      if (taken) return { el: 'nameProblem', focus: 'name', text: `${val('name')} is already on the site. `, link: `civic?id=${encodeURIComponent(taken)}` };
+    }
+    if (step === 'story' && !val('story')) return { el: 'storyProblem', focus: 'story', text: 'Write a sentence or two.' };
+    if (step === 'you') {
+      if (!val('contact')) return { el: 'youProblem', focus: 'contact', text: 'Add an email or phone number.' };
+      if (!$('licence').checked) return { el: 'youProblem', focus: 'licence', text: 'Tick the box to go on.' };
+    }
     return null;
   }
+  function showProblem(p) {
+    PROBLEMS.forEach((id) => { $(id).hidden = true; });
+    if (!p) return;
+    const el = $(p.el);
+    el.replaceChildren(p.text);
+    if (p.link) { const a = document.createElement('a'); a.href = p.link; a.textContent = 'Open it'; el.append(a); }
+    el.hidden = false;
+    $(p.focus).focus();
+  }
 
-  /* ---------- Moving between steps ---------- */
-  function renderStepList() {
-    const list = $('stepList');
-    list.replaceChildren(...steps.map((s, i) => {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = s.dataset.title;
-      b.disabled = i > visited || sent;
-      if (i < current || (i <= visited && i !== current && i > 0)) b.classList.add('done');
-      if (i === current && !sent) b.setAttribute('aria-current', 'step');
-      b.addEventListener('click', () => go(i));
-      li.append(b);
-      return li;
-    }));
-  }
-  function show(i, focus) {
+  function show(i) {
     current = i;
-    visited = Math.max(visited, i);
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    sentStep.hidden = true;
-    $('nav').hidden = false;
-    const step = steps[i].dataset.step;
-    $('backBtn').hidden = i === 0;
-    $('restored').hidden = $('restored').hidden || i !== 0;
-    const isReview = step === 'review';
-    $('nextBtn').textContent = i === 0 ? 'Start' : isReview ? 'Finish' : (step === 'you' ? 'Check my entry' : 'Next');
-    $('downloadBtn').hidden = !isReview;
-    $('skipNote').textContent = ['dates', 'places', 'work', 'people'].includes(step) ? 'Don’t know? Just press Next.' : '';
-    const total = steps.length - 1;
-    $('progressText').textContent = i === 0 ? `${total} short steps` : isReview ? 'Last step: check your entry' : `Step ${i} of ${total}: ${steps[i].dataset.title}`;
-    $('progressBar').style.width = `${Math.round((i / total) * 100)}%`;
-    if (isReview) buildReview();
-    renderStepList();
+    slides.forEach((s, n) => { s.hidden = n !== i; });
+    const step = slides[i].dataset.step;
+    document.querySelectorAll('[data-name]').forEach((el) => { el.textContent = firstName() || 'they'; });
+    if (step === 'check') {
+      $('pvEntry').innerHTML = TEIEntry.render(TEIEntry.build(collect()));
+      // Links in the preview would leave the page
+      $('pvEntry').querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+    }
+    $('backBtn').hidden = i === 0 || step === 'done';
+    $('nextBtn').textContent = step === 'check' ? 'Finish' : step === 'done' ? 'Add someone else' : 'Next';
+    $('bar').classList.toggle('wide', step === 'check');
+    $('dots').replaceChildren(...Array.from({ length: QUESTIONS }, (_, n) => {
+      const d = document.createElement('span');
+      d.className = n === i ? 'on' : n < i ? 'done' : '';
+      return d;
+    }));
     window.scrollTo({ top: 0 });
-    if (focus !== false) steps[i].querySelector('h1').focus({ preventScroll: true });
-    save();
+    const input = slides[i].querySelector('input, textarea');
+    (input || slides[i].querySelector('h1')).focus({ preventScroll: true });
   }
-  async function canLeave(i) {
-    const step = steps[i].dataset.step;
-    if (step === 'name') {
-      const p = await nameProblem();
-      showProblem($('nameProblem'), p);
-      if (p) { $(fullName() ? 'surname' : 'forenames').focus(); return false; }
-    }
-    if (step === 'summary' && !val('summary') && !val('story')) {
-      // Allowed: they may prefer to write only the story
-    }
-    if (step === 'you') {
-      const p = youProblem();
-      showProblem($('youProblem'), p && p.msg);
-      if (p) { $(p.el).focus(); return false; }
-    }
-    return true;
+
+  async function next() {
+    const step = slides[current].dataset.step;
+    if (step === 'done') { clear(); return show(0); }
+    // Interface only: Finish sends nothing yet
+    if (step === 'check') { clear(); return show(current + 1); }
+    const p = await problem(step);
+    showProblem(p);
+    if (!p) show(current + 1);
   }
-  async function go(i) {
-    // Moving forward checks each step on the way; going back never does
-    if (i > current) {
-      for (let n = current; n < i; n++) {
-        if (!(await canLeave(n))) { if (n !== current) show(n); return; }
-      }
-    }
-    show(i);
-  }
-  $('backBtn').addEventListener('click', () => go(current - 1));
-  $('nextBtn').addEventListener('click', () => {
-    if (steps[current].dataset.step === 'review') { finish(); return; }
-    go(current + 1);
-  });
-  $('downloadBtn').addEventListener('click', download);
-  // Enter in a one-line box moves on, like a paper form's "next"
+  $('nextBtn').addEventListener('click', next);
+  $('backBtn').addEventListener('click', () => { showProblem(null); show(current - 1); });
   form.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.matches('input[type="text"], input[type="url"]') && !e.target.closest('[data-list]')) {
-      e.preventDefault();
-      $('nextBtn').click();
-    }
+    if (e.key === 'Enter' && e.target.matches('input[type="text"]')) { e.preventDefault(); next(); }
   });
   form.addEventListener('submit', (e) => e.preventDefault());
   form.addEventListener('input', save);
   form.addEventListener('change', save);
-
-  /* ---------- Review ---------- */
-  const STEP_OF = (name) => steps.findIndex((s) => s.dataset.step === name);
-  function changeBtn(stepName) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'link-btn';
-    b.textContent = 'Change';
-    b.addEventListener('click', () => show(STEP_OF(stepName)));
-    return b;
-  }
-  const years = (r) => (r.from || r.to ? ` (${r.from || '?'}–${r.to || ''})` : '');
-  function buildReview() {
-    const entry = collect();
-    const rows = [
-      ['Name', entry.title + (entry.otherNames.length ? `; also known as ${entry.otherNames.map((n) => n.name + years(n)).join(', ')}` : ''), 'name'],
-      ['Born and died', entry.dates.from || entry.dates.to ? `${entry.dates.from || '?'} – ${entry.dates.to || '?'}${entry.dates.approximate ? ' (approximate)' : ''}` : '', 'dates'],
-      ['In a sentence', entry.summary, 'summary'],
-      ['Addresses', entry.places.map((p) => `${p.address}${p.role ? `, ${p.role.toLowerCase()}` : ''}${years(p)}`).join('\n'), 'places'],
-      ['What they did', entry.occupations.map((o) => o.term + years(o)).join('\n'), 'work'],
-      ['People in their life', entry.relations.map((r) => `${r.name}${r.relationType ? ` (${r.relationType.toLowerCase()})` : ''}`).join('\n'), 'people'],
-      ['The story', val('story') ? `${val('story').split(/\s+/).length} words` : '', 'story'],
-      ['Sources', entry.sources.map((s) => s.text || s.href).join('\n'), 'sources'],
-      ['Credited as', byName() ? `${val('authorName')}${$('keep').checked ? ' (kept as written)' : ''}` : 'Community Contribution', 'you'],
-      ['Contact (not published)', val('contact'), 'you']
-    ];
-    $('summaryRows').replaceChildren(...rows.map(([label, text, step]) => {
-      const tr = document.createElement('tr');
-      const th = document.createElement('th');
-      th.textContent = label;
-      const td = document.createElement('td');
-      const span = document.createElement('span');
-      if (text) { span.textContent = text; span.style.whiteSpace = 'pre-line'; } else { span.className = 'none'; span.textContent = 'Not given'; }
-      td.append(span, changeBtn(step));
-      tr.append(th, td);
-      return tr;
-    }));
-
-    const checks = TEIEntry.check(entry).map((c) => ({ ...c }));
-    if (!entry.summary && !entry.articleHtml) checks.unshift({ level: 'error', text: 'Please write a short description (step 3) or the story (step 7).', step: 'summary' });
-    if (!entry.sources.length) checks.push({ level: 'warn', text: 'No sources yet. Even “family memory” helps readers and the editors. It’s fine to go on without one.', step: 'sources' });
-    const you = youProblem();
-    if (you) checks.push({ level: 'error', text: you.msg, step: 'you' });
-    // TEIEntry.check's own "write something" message refers to the form's boxes
-    const shown = checks.filter((c) => !/at least one of the boxes/.test(c.text));
-    $('checks').replaceChildren(...(shown.length ? shown : [{ level: 'ok', text: 'Everything looks ready.' }]).map((c) => {
-      const li = document.createElement('li');
-      li.className = c.level;
-      li.textContent = c.text;
-      if (c.step) li.append(' ', changeBtn(c.step));
-      return li;
-    }));
-    const xml = TEIEntry.build(entry);
-    $('pvEntry').innerHTML = TEIEntry.render(xml);
-    // Links in the preview would leave the page; keep them inert
-    $('pvEntry').querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
-    $('xmlOut').textContent = xml;
-    const blocked = checks.some((c) => c.level === 'error');
-    $('nextBtn').disabled = blocked;
-    return { entry, xml, blocked };
-  }
-
-  function download() {
-    const { entry, xml } = buildReview();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
-    a.download = `${entry.recordId || 'entry'}.xml`;
-    document.body.append(a);
-    a.click();
-    a.remove();
-  }
-
-  /* ---------- Finish (interface only: nothing is sent yet) ---------- */
-  function finish() {
-    const { entry, blocked } = buildReview();
-    if (blocked) return;
-    sent = true;
-    $('sentName').textContent = entry.title;
-    steps.forEach((s) => { s.hidden = true; });
-    $('nav').hidden = true;
-    sentStep.hidden = false;
-    $('progressText').textContent = 'Finished';
-    $('progressBar').style.width = '100%';
-    renderStepList();
-    window.scrollTo({ top: 0 });
-    sentStep.querySelector('h1').focus({ preventScroll: true });
-  }
-  $('backToReview').addEventListener('click', () => { sent = false; show(STEP_OF('review')); });
-
-  /* ---------- Start ---------- */
-  let draft = null;
-  try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { draft = null; }
-  if (draft && hasContent(draft)) {
-    restore(draft);
-    $('restored').hidden = false;
-  }
-  updateCredit();
-  updateName();
-  show(0, false);
+  show(0);
 })();
 </script>
 </body>
