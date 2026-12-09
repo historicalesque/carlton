@@ -143,7 +143,7 @@ sitemap: false
     <section class="slide" data-step="sources" data-label="Sources" hidden>
       <h1 tabindex="-1">Where did you find this?</h1>
       <label class="sr" for="sources">Sources, one per line</label>
-      <textarea id="sources" rows="5" placeholder="One per line, e.g.&#10;Argus, 7 December 1859, p. 3&#10;Family memory"></textarea>
+      <textarea id="sources" rows="5" placeholder="Optional. One per line, e.g.&#10;Argus, 7 December 1859, p. 3&#10;Family memory"></textarea>
     </section>
 
     <section class="slide" data-step="you" data-label="You" hidden>
@@ -192,20 +192,20 @@ sitemap: false
   const TEXT = {
     person: {
       nameQ: 'Who are you adding?', namePh: 'Full name, e.g. Ellen Hogan',
-      yearsQ: 'When did {n} live?', fromLabel: 'Born', fromPh: 'Born, e.g. 1831', toLabel: 'Died', toPh: 'Died, e.g. 1876',
-      lifeQ: 'Where did {n} live, and what did they do?', addressPh: 'Address, e.g. 12 Pelham Street', jobLabel: 'Occupation', jobPh: 'Occupation, e.g. publican',
+      yearsQ: 'When did {n} live?', fromLabel: 'Born', fromPh: 'Born (optional)', toLabel: 'Died', toPh: 'Died (optional)',
+      lifeQ: 'Where did {n} live, and what did they do?', addressPh: 'Address (optional)', jobLabel: 'Occupation', jobPh: 'Occupation (optional)',
       storyQ: 'What do you know about {n}?'
     },
     place: {
       nameQ: 'Which place?', namePh: 'Name, e.g. Trades Hall',
-      yearsQ: 'When was it there?', fromLabel: 'Built', fromPh: 'Built, e.g. 1859', toLabel: 'Gone', toPh: 'Gone (blank if still there)',
-      lifeQ: 'Where is it, and what was it used for?', addressPh: 'Address, e.g. Lygon Street', jobLabel: 'Use', jobPh: 'Use, e.g. meeting hall',
+      yearsQ: 'When was it there?', fromLabel: 'Built', fromPh: 'Built (optional)', toLabel: 'Gone', toPh: 'Gone (optional)',
+      lifeQ: 'Where is it, and what was it used for?', addressPh: 'Address (optional)', jobLabel: 'Use', jobPh: 'Use (optional)',
       storyQ: 'What do you know about {n}?'
     },
     org: {
       nameQ: 'What was it called?', namePh: 'Name, e.g. Carlton Brewery',
-      yearsQ: 'When was it open?', fromLabel: 'Opened', fromPh: 'Opened, e.g. 1864', toLabel: 'Closed', toPh: 'Closed, e.g. 1987',
-      lifeQ: 'Where was it, and what did it do?', addressPh: 'Address, e.g. Swanston Street', jobLabel: 'What it did', jobPh: 'What it did, e.g. brewery',
+      yearsQ: 'When was it open?', fromLabel: 'Opened', fromPh: 'Opened (optional)', toLabel: 'Closed', toPh: 'Closed (optional)',
+      lifeQ: 'Where was it, and what did it do?', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
       storyQ: 'What do you know about {n}?'
     },
     topic: {
@@ -325,7 +325,7 @@ sitemap: false
     $('backBtn').hidden = current === 0 || step === 'done';
     // Picking a type moves on by itself
     $('nextBtn').hidden = step === 'kind';
-    $('nextBtn').textContent = step === 'check' ? 'Finish' : step === 'done' ? 'Add another' : 'Next';
+    nextLabel();
     $('bar').classList.toggle('wide', step === 'check');
     // One word per question. Before a type is picked, show a person's.
     const label = (sl) => (sl.dataset.label === 'who' ? (kind && kind !== 'person' ? 'What' : 'Who') : sl.dataset.label);
@@ -341,6 +341,16 @@ sitemap: false
     window.scrollTo({ top: 0 });
     const focus = step === 'kind' ? (slide.querySelector('[aria-pressed="true"]') || slide.querySelector('.kind')) : slide.querySelector('input, textarea');
     (focus || slide.querySelector('h1')).focus({ preventScroll: true });
+  }
+
+  // On a slide where everything can be left blank, Next reads Skip until something is typed
+  const OPTIONAL = ['years', 'life', 'sources'];
+  function nextLabel() {
+    const slide = route()[current];
+    const step = slide.dataset.step;
+    const empty = ![...slide.querySelectorAll('input, textarea')].some((i) => i.value.trim());
+    $('nextBtn').textContent = step === 'check' ? 'Finish' : step === 'done' ? 'Add another'
+      : OPTIONAL.includes(step) && empty ? 'Skip' : 'Next';
   }
 
   async function next() {
@@ -364,7 +374,7 @@ sitemap: false
     if (e.key === 'Enter' && e.target.matches('input[type="text"]')) { e.preventDefault(); next(); }
   });
   form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('input', save);
+  form.addEventListener('input', () => { save(); nextLabel(); });
   form.addEventListener('change', save);
   show(slides[0]);
 })();
