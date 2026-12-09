@@ -65,7 +65,8 @@ sitemap: false
     input:focus, textarea:focus { outline: 2px solid var(--moss); outline-offset: 1px; border-color: var(--moss); }
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .stack { display: grid; gap: 14px; }
-    .tick { display: flex; gap: 12px; align-items: center; font-size: 16px; margin-top: 18px; cursor: pointer; }
+    .tick { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.45; margin-top: 22px; cursor: pointer; }
+    .tick input { margin-top: 1px; }
     .tick input { width: 22px; height: 22px; accent-color: var(--moss); flex: none; }
     .tick a { color: var(--moss); }
     .problem { color: #8a2c1d; font-size: 15px; margin-top: 12px; }
@@ -95,6 +96,18 @@ sitemap: false
     .src input:focus-visible + span { outline: 2px solid var(--moss); outline-offset: 2px; }
     .more { font-size: 15px; color: var(--ink-faint); margin-top: 22px; }
     .more a { color: var(--moss); }
+    .slide.long { justify-content: flex-start; }
+    .credit { border: 0; padding: 0; margin: 0 0 6px; display: grid; gap: 10px; }
+    .credit legend { font-size: 17px; margin-bottom: 10px; padding: 0; }
+    .opt { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--sage-dark); border-radius: 10px; padding: 14px 16px; cursor: pointer; font-size: 16px; }
+    .opt:has(input:checked) { border: 2px solid var(--moss); background: var(--paper-deep); }
+    .opt input { width: 20px; height: 20px; accent-color: var(--moss); flex: none; margin-top: 2px; }
+    .opt small { display: block; color: var(--ink-faint); font-size: 14px; margin-top: 2px; }
+    .fine { font-size: 14px; color: var(--ink-faint); line-height: 1.5; margin: 8px 0 0 34px; }
+    .fine a { color: var(--moss); }
+    .field { display: block; font-size: 17px; margin: 26px 0 10px; }
+    .tag { white-space: nowrap; display: inline-block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); border: 1px solid var(--paper-line); padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+    .field + input + .fine, .problem + .fine { margin-left: 0; }
     .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 34px 12px; background: #fff; color: var(--ink);
       border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -173,13 +186,30 @@ sitemap: false
       <p class="problem" id="storyProblem" role="alert" hidden></p>
     </section>
 
-    <section class="slide" data-step="you" data-label="You" hidden>
-      <h1 tabindex="-1">Your email</h1>
-      <p class="sub">Only the editors see it.</p>
-      <label class="sr" for="contact">Email or phone</label>
+    <section class="slide long" data-step="you" data-label="You" hidden>
+      <h1 tabindex="-1">About you</h1>
+
+      <fieldset class="credit">
+        <legend>How should we credit this?</legend>
+        <label class="opt"><input type="radio" name="credit" id="creditAnon" checked>
+          <span><strong>Anonymous</strong>: credit as “Community Contribution”<small>The usual choice for a fact or a short addition.</small></span></label>
+        <label class="opt"><input type="radio" name="credit" id="creditNamed">
+          <span><strong>By name</strong><small>For a longer piece or a personal memory.</small></span></label>
+        <div id="authorBox" hidden>
+          <label class="sr" for="author">Your name, as it should appear</label>
+          <input type="text" id="author" placeholder="Your name, as it should appear" autocomplete="name">
+        </div>
+      </fieldset>
+
+      <label class="tick"><input type="checkbox" id="licence"> <span>I agree that what I’ve written may be published under a <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> licence and credited <span id="creditAs">as “Community Contribution”</span>.</span></label>
+      <p class="fine">In short: anyone, including us, may share, copy and build on what you’ve written, as long as they credit it and don’t use it to make money. Once you’ve sent it, this permission can’t be withdrawn, though you can still <a href="about#takedown" target="_blank" rel="noopener">ask us to take something down</a>.</p>
+
+      <label class="field" for="contact">How might we contact you? <span class="tag">Not published</span></label>
       <input type="text" id="contact" placeholder="Email or phone" autocomplete="email">
-      <label class="tick"><input type="checkbox" id="licence"> <span>I wrote this, and it can be published under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC</a></span></label>
+      <p class="fine">Only the editors see this. We won’t contact everyone, but it helps if we have a question about your entry. <a href="about#privacy" target="_blank" rel="noopener">How we handle your details</a></p>
+
       <p class="problem" id="youProblem" role="alert" hidden></p>
+      <p class="fine">Suggestions are semi-public once sent (we have a large project team). Please don’t include anything private; <a href="about#contact" target="_blank" rel="noopener">email us</a> instead.</p>
     </section>
 
     <section class="slide wide" data-step="check" data-label="Check" hidden>
@@ -214,7 +244,7 @@ sitemap: false
   const form = $('wizard');
   const slides = [...document.querySelectorAll('.slide')];
   const KEY = 'cg-add-an-entry-v1';
-  const FIELDS = ['name', 'born', 'died', 'address', 'job', 'story', 'srcMemory', 'srcTrove', 'trove', 'srcOther', 'other', 'contact', 'licence'];
+  const FIELDS = ['name', 'born', 'died', 'address', 'job', 'story', 'srcMemory', 'srcTrove', 'trove', 'srcOther', 'other', 'creditAnon', 'creditNamed', 'author', 'contact', 'licence'];
   const PROBLEMS = ['nameProblem', 'howProblem', 'storyProblem', 'youProblem', 'sendProblem'];
   // The contribution form's Apps Script (apps-script/Code.gs)
   const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
@@ -265,6 +295,8 @@ sitemap: false
     return out;
   }
 
+  const named = () => $('creditNamed').checked && !!val('author');
+
   function collect() {
     const name = val('name').replace(/\s+/g, ' ');
     const parts = name.split(' ');
@@ -273,8 +305,8 @@ sitemap: false
     return {
       recordId: fileNameOf(name), title: name, kind,
       forenames: kind === 'person' ? parts.join(' ') : '', surname,
-      authors: [], kept: false,
-      credits: { community: true, computerDraft: false, computerAdditions: false },
+      authors: named() ? [val('author')] : [], kept: false,
+      credits: { community: !named(), computerDraft: false, computerAdditions: false },
       dates: dated ? { from: val('born'), to: val('died'), approximate: false } : {},
       otherNames: [], legalStatuses: [], chronology: [], relations: [], recordSources: [],
       places: dated && val('address') ? [{ address: val('address') }] : [],
@@ -287,7 +319,7 @@ sitemap: false
   }
 
   /* Kept on this device until Finish */
-  const isBox = (f) => $(f).type === 'checkbox';
+  const isBox = (f) => $(f).type === 'checkbox' || $(f).type === 'radio';
   function save() {
     const d = { kind };
     FIELDS.forEach((f) => { d[f] = isBox(f) ? $(f).checked : $(f).value; });
@@ -322,6 +354,8 @@ sitemap: false
     $('job').placeholder = t.jobPh || '';
     $('jobBox').hidden = !t.jobPh;
     $('troveBox').hidden = !$('srcTrove').checked;
+    $('authorBox').hidden = !$('creditNamed').checked;
+    $('creditAs').textContent = $('creditNamed').checked ? 'to me by the name above' : 'as “Community Contribution”';
     $('otherBox').hidden = !$('srcOther').checked;
     document.querySelectorAll('.kind').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
   }
@@ -347,8 +381,9 @@ sitemap: false
     }
     if (step === 'story' && !val('story')) return { el: 'storyProblem', focus: 'story', text: 'Write a sentence or two.' };
     if (step === 'you') {
+      if ($('creditNamed').checked && !val('author')) return { el: 'youProblem', focus: 'author', text: 'Add your name, or choose Anonymous.' };
+      if (!$('licence').checked) return { el: 'youProblem', focus: 'licence', text: 'Tick the licence box to go on.' };
       if (!val('contact')) return { el: 'youProblem', focus: 'contact', text: 'Add an email or phone number.' };
-      if (!$('licence').checked) return { el: 'youProblem', focus: 'licence', text: 'Tick the box to go on.' };
     }
     return null;
   }
@@ -381,8 +416,9 @@ sitemap: false
     // One word per question. Before a type is picked, show a person's.
     // Who/What is one crumb (the type and the name); it says Who or What once a type is picked
     const label = (l) => (l === 'who' ? (!kind ? 'Who/What' : kind === 'person' ? 'Who' : 'What') : l);
-    const asked = [...new Set((kind ? steps : slides.filter((sl) => !sl.dataset.kinds || sl.dataset.kinds.includes('person')))
-      .map((sl) => sl.dataset.label).filter(Boolean))];
+    // Every crumb shows for every type, so the row keeps its length; ones a type skips are struck through
+    const asked = [...new Set(slides.map((sl) => sl.dataset.label).filter(Boolean))];
+    const used = new Set(steps.map((sl) => sl.dataset.label));
     const at = asked.indexOf(slide.dataset.label);
     $('steps').replaceChildren(...asked.map((l, n) => {
       const li = document.createElement('li');
@@ -391,13 +427,18 @@ sitemap: false
         const person = kind === 'person';
         const part = (t, off) => { const e = document.createElement(off ? 's' : 'span'); e.textContent = t; return e; };
         li.append(part('Who', !person), part('/', true), part('What', person));
+      } else if (!used.has(l)) {
+        const e = document.createElement('s');
+        e.textContent = label(l);
+        li.append(e);
       } else li.textContent = label(l);
       li.className = step === 'done' || n < at ? 'done' : n === at ? 'on' : '';
       return li;
     }));
-    $('stepOf').textContent = at >= 0 ? `Step ${at + 1} of ${asked.length}: ${label(slide.dataset.label)}` : '';
+    $('stepOf').textContent = at >= 0 ? `Step ${[...asked].slice(0, at + 1).filter((l) => used.has(l)).length} of ${asked.filter((l) => used.has(l)).length}: ${label(slide.dataset.label)}` : '';
     window.scrollTo({ top: 0 });
-    const focus = step === 'kind' ? (slide.querySelector('[aria-pressed="true"]') || slide.querySelector('.kind')) : slide.querySelector('input, textarea');
+    const focus = step === 'kind' ? (slide.querySelector('[aria-pressed="true"]') || slide.querySelector('.kind'))
+      : step === 'you' ? null : slide.querySelector('input, textarea');
     (focus || slide.querySelector('h1')).focus({ preventScroll: true });
   }
 
@@ -476,6 +517,11 @@ sitemap: false
   form.addEventListener('input', () => { save(); nextLabel(); PROBLEMS.forEach((id) => { $(id).hidden = true; }); });
   form.addEventListener('change', save);
   // Ticking Trove or Other opens its box
+  ['creditAnon', 'creditNamed'].forEach((id) => $(id).addEventListener('change', () => {
+    applyText();
+    if ($('creditNamed').checked) $('author').focus();
+  }));
+
   // One source here; the full form takes more
   const SRC = ['srcMemory', 'srcTrove', 'srcOther'];
   SRC.forEach((id) => $(id).addEventListener('change', () => {
