@@ -43,7 +43,9 @@ sitemap: false
     .steps li { padding: 5px 10px; border-radius: 999px; color: #a3a68c; transition: background .2s, color .2s; }
     .steps li.done { color: var(--moss); }
     .steps li.on { background: var(--moss); color: var(--paper); }
-    @media (max-width: 420px) { .steps { font-size: 13px; } .steps li { padding: 4px 7px; } }
+    .steps s { opacity: .55; }
+    .steps li.on s { opacity: .7; }
+    @media (max-width: 420px) { .steps { font-size: 13px; padding-left: 6px; padding-right: 6px; gap: 4px 0; } .steps li { padding: 4px 6px; } .pair input[type="text"] { font-size: 17px; padding-left: 12px; padding-right: 12px; } }
 
     form { flex: 1; display: flex; flex-direction: column; }
     .slide { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 620px; margin: 0 auto; padding: 24px 22px; }
@@ -81,6 +83,18 @@ sitemap: false
     .btn[hidden] { display: none; }
     .btn:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
 
+    .pre { color: var(--ink-faint); font-size: 15px; margin-bottom: 10px; }
+    .pre .ws { display: block; font-family: var(--font-serif); font-style: italic; color: var(--moss); font-size: 18px; margin-bottom: 2px; }
+    .srcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .src input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .src { position: relative; }
+    .src span { display: block; text-align: center; font-family: var(--font-serif); font-size: clamp(1.1rem, 4vw, 1.35rem); padding: 22px 6px; background: #fff;
+      border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; }
+    .src input:checked + span { border: 2px solid var(--moss); background: var(--paper-deep); }
+    .src input:checked + span::after { content: '✓'; position: absolute; top: 6px; right: 10px; font-size: 15px; color: var(--moss); }
+    .src input:focus-visible + span { outline: 2px solid var(--moss); outline-offset: 2px; }
+    .more { font-size: 15px; color: var(--ink-faint); margin-top: 22px; }
+    .more a { color: var(--moss); }
     .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 34px 12px; background: #fff; color: var(--ink);
       border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -102,21 +116,31 @@ sitemap: false
   <p class="sr" id="stepOf" aria-live="polite"></p>
 
   <form id="wizard" novalidate autocomplete="off">
-    <section class="slide" data-step="kind">
-      <h1 tabindex="-1">What are you adding?</h1>
+    <section class="slide" data-step="kind" data-label="who">
+      <p class="pre"><span class="ws">Who? What? Where? When?</span> Contribute something about Carlton</p>
+      <h1 tabindex="-1">I want to tell you about a Carlton…</h1>
       <div class="kinds">
-        <button type="button" class="kind" data-kind="person" aria-pressed="false">A person</button>
-        <button type="button" class="kind" data-kind="place" aria-pressed="false">A place</button>
-        <button type="button" class="kind" data-kind="org" aria-pressed="false">A business</button>
-        <button type="button" class="kind" data-kind="topic" aria-pressed="false">A topic</button>
+        <button type="button" class="kind" data-kind="person" aria-pressed="false">Person</button>
+        <button type="button" class="kind" data-kind="place" aria-pressed="false">Place</button>
+        <button type="button" class="kind" data-kind="org" aria-pressed="false">Business</button>
+        <button type="button" class="kind" data-kind="topic" aria-pressed="false">Topic</button>
       </div>
     </section>
 
     <section class="slide" data-step="name" data-label="who" hidden>
       <h1 tabindex="-1" data-t="nameQ"></h1>
       <label class="sr" for="name">Name</label>
-      <input type="text" id="name">
+      <div class="stack">
+        <input type="text" id="name">
+        <div id="jobBox"><label class="sr" for="job" data-t="jobLabel"></label><input type="text" id="job"></div>
+      </div>
       <p class="problem" id="nameProblem" role="alert" hidden></p>
+    </section>
+
+    <section class="slide" data-step="life" data-label="Where" data-kinds="person org place" hidden>
+      <h1 tabindex="-1" data-t="lifeQ"></h1>
+      <label class="sr" for="address">Address in Carlton</label>
+      <input type="text" id="address">
     </section>
 
     <section class="slide" data-step="years" data-label="When" data-kinds="person org place" hidden>
@@ -127,25 +151,26 @@ sitemap: false
       </div>
     </section>
 
-    <section class="slide" data-step="life" data-label="Where" data-kinds="person org place" hidden>
-      <h1 tabindex="-1" data-t="lifeQ"></h1>
-      <div class="stack">
-        <div><label class="sr" for="address">Address in Carlton</label><input type="text" id="address"></div>
-        <div><label class="sr" for="job" data-t="jobLabel"></label><input type="text" id="job"></div>
+    <section class="slide" data-step="sources" data-label="How" hidden>
+      <h1 tabindex="-1">How do you know?</h1>
+      <div class="srcs">
+        <label class="src"><input type="checkbox" id="srcMemory"><span>Memory</span></label>
+        <label class="src"><input type="checkbox" id="srcTrove"><span>Trove</span></label>
+        <label class="src"><input type="checkbox" id="srcOther"><span>Other</span></label>
       </div>
+      <div class="stack links">
+        <div id="troveBox" hidden><label class="sr" for="trove">Trove link</label><input type="text" id="trove" placeholder="Trove link" inputmode="url"></div>
+        <div id="otherBox" hidden><label class="sr" for="other">Other source</label><input type="text" id="other" placeholder="Link, or where you found it"></div>
+      </div>
+      <p class="problem" id="howProblem" role="alert" hidden></p>
+      <p class="more">More than one source? <a href="form?from=wizard" id="toForm">Try our advanced contribution form.</a></p>
     </section>
 
-    <section class="slide" data-step="story" data-label="Story" hidden>
+    <section class="slide" data-step="story" data-label="Why" hidden>
       <h1 tabindex="-1" data-t="storyQ"></h1>
       <label class="sr" for="story">The story</label>
       <textarea id="story" rows="8" placeholder="A few sentences is plenty."></textarea>
       <p class="problem" id="storyProblem" role="alert" hidden></p>
-    </section>
-
-    <section class="slide" data-step="sources" data-label="Sources" hidden>
-      <h1 tabindex="-1">Where did you find this?</h1>
-      <label class="sr" for="sources">Sources, one per line</label>
-      <textarea id="sources" rows="5" placeholder="Optional. One per line, e.g.&#10;Argus, 7 December 1859, p. 3&#10;Family memory"></textarea>
     </section>
 
     <section class="slide" data-step="you" data-label="You" hidden>
@@ -189,8 +214,8 @@ sitemap: false
   const form = $('wizard');
   const slides = [...document.querySelectorAll('.slide')];
   const KEY = 'cg-add-an-entry-v1';
-  const FIELDS = ['name', 'born', 'died', 'address', 'job', 'story', 'sources', 'contact', 'licence'];
-  const PROBLEMS = ['nameProblem', 'storyProblem', 'youProblem', 'sendProblem'];
+  const FIELDS = ['name', 'born', 'died', 'address', 'job', 'story', 'srcMemory', 'srcTrove', 'trove', 'srcOther', 'other', 'contact', 'licence'];
+  const PROBLEMS = ['nameProblem', 'howProblem', 'storyProblem', 'youProblem', 'sendProblem'];
   // The contribution form's Apps Script (apps-script/Code.gs)
   const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
@@ -201,24 +226,24 @@ sitemap: false
     person: {
       nameQ: 'Who are you adding?', namePh: 'Full name, e.g. Ellen Hogan',
       yearsQ: 'When did {n} live?', fromLabel: 'Born', fromPh: 'Born (optional)', toLabel: 'Died', toPh: 'Died (optional)',
-      lifeQ: 'Where did {n} live, and what did they do?', addressPh: 'Address (optional)', jobLabel: 'Occupation', jobPh: 'Occupation (optional)',
-      storyQ: 'What do you know about {n}?'
+      lifeQ: 'Where did {n} live?', addressPh: 'Address (optional)', jobLabel: 'Occupation', jobPh: 'Occupation (optional)',
+      storyQ: 'Why? Tell us the story.'
     },
     place: {
       nameQ: 'Which place?', namePh: 'Name, e.g. Trades Hall',
       yearsQ: 'When was it there?', fromLabel: 'Built', fromPh: 'Built (optional)', toLabel: 'Gone', toPh: 'Gone (optional)',
-      lifeQ: 'Where is it, and what was it used for?', addressPh: 'Address (optional)', jobLabel: 'Use', jobPh: 'Use (optional)',
-      storyQ: 'What do you know about {n}?'
+      lifeQ: 'Where is it?', addressPh: 'Address (optional)', jobLabel: 'Use', jobPh: 'Use (optional)',
+      storyQ: 'Why? Tell us the story.'
     },
     org: {
       nameQ: 'What was it called?', namePh: 'Name, e.g. Carlton Brewery',
       yearsQ: 'When was it open?', fromLabel: 'Opened', fromPh: 'Opened (optional)', toLabel: 'Closed', toPh: 'Closed (optional)',
-      lifeQ: 'Where was it, and what did it do?', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
-      storyQ: 'What do you know about {n}?'
+      lifeQ: 'Where was it?', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
+      storyQ: 'Why? Tell us the story.'
     },
     topic: {
       nameQ: 'What\'s the topic?', namePh: 'e.g. The 1880s land boom',
-      storyQ: 'What should people know?'
+      storyQ: 'Why? Tell us the story.'
     }
   };
   const SHORT = { person: 'them', place: 'it', org: 'it', topic: 'it' };
@@ -229,6 +254,16 @@ sitemap: false
   // Same file-name rule as the contribution form and apps-script/Code.gs
   const fileNameOf = (t) => String(t).trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9_\-]/g, '').replace(/--+/g, '-');
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // How do you know? The buttons become ordinary references behind the scenes
+  const isUrl = (t) => /^https?:\/\/\S+$/i.test(t);
+  function sourcesOf() {
+    const out = [];
+    if ($('srcMemory').checked) out.push({ text: 'Personal memory of the contributor' });
+    if ($('srcTrove').checked && val('trove')) out.push({ text: 'Trove', href: val('trove') });
+    if ($('srcOther').checked && val('other')) out.push(isUrl(val('other')) ? { href: val('other') } : { text: val('other') });
+    return out;
+  }
 
   function collect() {
     const name = val('name').replace(/\s+/g, ' ');
@@ -244,8 +279,7 @@ sitemap: false
       otherNames: [], legalStatuses: [], chronology: [], relations: [], recordSources: [],
       places: dated && val('address') ? [{ address: val('address') }] : [],
       occupations: dated && val('job') ? [{ term: val('job') }] : [],
-      sources: val('sources').split('\n').map((t) => t.trim()).filter(Boolean)
-        .map((t) => (/^https?:\/\/\S+$/.test(t) ? { href: t } : { text: t })),
+      sources: sourcesOf(),
       summary: '',
       articleHtml: val('story').split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join(''),
       note: 'Contributed through the Add an entry page'
@@ -286,6 +320,9 @@ sitemap: false
     $('died').placeholder = t.toPh || '';
     $('address').placeholder = t.addressPh || '';
     $('job').placeholder = t.jobPh || '';
+    $('jobBox').hidden = !t.jobPh;
+    $('troveBox').hidden = !$('srcTrove').checked;
+    $('otherBox').hidden = !$('srcOther').checked;
     document.querySelectorAll('.kind').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
   }
 
@@ -301,6 +338,12 @@ sitemap: false
         } catch (e) { /* the editors will catch a clash */ }
       }
       if (taken) return { el: 'nameProblem', focus: 'name', text: `${val('name')} is already on the site. `, link: `civic?id=${encodeURIComponent(taken)}` };
+    }
+    if (step === 'sources') {
+      if ($('srcTrove').checked && !/^https?:\/\/(\w+\.)?trove\.nla\.gov\.au\//i.test(val('trove'))) {
+        return { el: 'howProblem', focus: 'trove', text: val('trove') ? 'That isn\'t a Trove link.' : 'Paste the Trove link.' };
+      }
+      if ($('srcOther').checked && !val('other')) return { el: 'howProblem', focus: 'other', text: 'Add a link, or where you found it.' };
     }
     if (step === 'story' && !val('story')) return { el: 'storyProblem', focus: 'story', text: 'Write a sentence or two.' };
     if (step === 'you') {
@@ -336,16 +379,23 @@ sitemap: false
     nextLabel();
     $('bar').classList.toggle('wide', step === 'check');
     // One word per question. Before a type is picked, show a person's.
-    const label = (sl) => (sl.dataset.label === 'who' ? (kind && kind !== 'person' ? 'What' : 'Who') : sl.dataset.label);
-    const asked = (kind ? steps : slides.filter((sl) => !sl.dataset.kinds || sl.dataset.kinds.includes('person'))).filter((sl) => sl.dataset.label);
-    const at = asked.indexOf(slide);
-    $('steps').replaceChildren(...asked.map((sl, n) => {
+    // Who/What is one crumb (the type and the name); it says Who or What once a type is picked
+    const label = (l) => (l === 'who' ? (!kind ? 'Who/What' : kind === 'person' ? 'Who' : 'What') : l);
+    const asked = [...new Set((kind ? steps : slides.filter((sl) => !sl.dataset.kinds || sl.dataset.kinds.includes('person')))
+      .map((sl) => sl.dataset.label).filter(Boolean))];
+    const at = asked.indexOf(slide.dataset.label);
+    $('steps').replaceChildren(...asked.map((l, n) => {
       const li = document.createElement('li');
-      li.textContent = label(sl);
+      // Once a type is picked, Who/What stays but the part that doesn't apply is struck through
+      if (l === 'who' && kind) {
+        const person = kind === 'person';
+        const part = (t, off) => { const e = document.createElement(off ? 's' : 'span'); e.textContent = t; return e; };
+        li.append(part('Who', !person), part('/', true), part('What', person));
+      } else li.textContent = label(l);
       li.className = step === 'done' || n < at ? 'done' : n === at ? 'on' : '';
       return li;
     }));
-    $('stepOf').textContent = at >= 0 ? `Step ${at + 1} of ${asked.length}: ${label(slide)}` : '';
+    $('stepOf').textContent = at >= 0 ? `Step ${at + 1} of ${asked.length}: ${label(slide.dataset.label)}` : '';
     window.scrollTo({ top: 0 });
     const focus = step === 'kind' ? (slide.querySelector('[aria-pressed="true"]') || slide.querySelector('.kind')) : slide.querySelector('input, textarea');
     (focus || slide.querySelector('h1')).focus({ preventScroll: true });
@@ -356,7 +406,7 @@ sitemap: false
   function nextLabel() {
     const slide = route()[current];
     const step = slide.dataset.step;
-    const empty = ![...slide.querySelectorAll('input, textarea')].some((i) => i.value.trim());
+    const empty = ![...slide.querySelectorAll('input, textarea')].some((i) => (i.type === 'checkbox' ? i.checked : i.value.trim()));
     $('nextBtn').textContent = step === 'check' ? (ENDPOINT ? 'Send' : 'Finish') : step === 'done' ? 'Add another'
       : OPTIONAL.includes(step) && empty ? 'Skip' : 'Next';
   }
@@ -423,8 +473,25 @@ sitemap: false
     if (e.key === 'Enter' && e.target.matches('input[type="text"]')) { e.preventDefault(); next(); }
   });
   form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('input', () => { save(); nextLabel(); });
+  form.addEventListener('input', () => { save(); nextLabel(); PROBLEMS.forEach((id) => { $(id).hidden = true; }); });
   form.addEventListener('change', save);
+  // Ticking Trove or Other opens its box
+  // One source here; the full form takes more
+  const SRC = ['srcMemory', 'srcTrove', 'srcOther'];
+  SRC.forEach((id) => $(id).addEventListener('change', () => {
+    if ($(id).checked) SRC.filter((o) => o !== id).forEach((o) => { $(o).checked = false; });
+    save();
+  }));
+  // Carries what's been written so far into the contribution form (read by _layouts/form.html)
+  $('toForm').addEventListener('click', () => {
+    try { sessionStorage.setItem('cg-wizard-handoff', JSON.stringify({ xml: TEIEntry.build(collect()), contact: val('contact') })); } catch (e) { /* the form opens empty */ }
+  });
+  ['srcTrove', 'srcOther'].forEach((id) => $(id).addEventListener('change', () => {
+    applyText();
+    nextLabel();
+    const box = $(id === 'srcTrove' ? 'trove' : 'other');
+    if ($(id).checked) box.focus();
+  }));
   show(slides[0]);
 })();
 </script>
