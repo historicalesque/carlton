@@ -1,18 +1,22 @@
 ---
 layout: null
-title: "Add a person"
+title: "Add an entry"
 sitemap: false
 ---
 {%- comment %}
-  A few one-question slides for writing a new entry about a person.
+  A few one-question slides for writing a new entry: a person, a place,
+  a business or a topic. The first slide picks the type; each type then
+  skips the slides it doesn't need (a topic has no years or address).
 
   Standalone (no site menu or footer) and not linked from any page; search
   engines are asked not to list it. It builds the entry with the contribution
   form's TEI builder (scripts/tei.js) and shows it as the site would.
 
-  Interface only for now: Finish sends nothing. To connect it, POST the built
-  XML to contribution_endpoint (_config.yml) as _layouts/form.html does
-  (formVersion 3, xml, contact, website honeypot, newEntry: true).
+  Finish sends the entry to contribution_endpoint (_config.yml), the same
+  Apps Script the contribution form uses (_layouts/form.html), with the same
+  message: formVersion 3, xml, contact, website honeypot, newEntry: true.
+  The script opens a pull request and adds a row to the submissions sheet.
+  Without an endpoint, Finish only shows the thank-you slide.
 
   Answers are kept in this browser (localStorage) until Finish.
 {% endcomment -%}
@@ -22,7 +26,7 @@ sitemap: false
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Add a person · Carlton Common Ground</title>
+  <title>Add an entry · Carlton Common Ground</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -34,10 +38,12 @@ sitemap: false
     html, body { height: 100%; }
     body { background: var(--paper); color: var(--ink); font-family: var(--font-ui); display: flex; flex-direction: column; }
 
-    .dots { display: flex; gap: 8px; justify-content: center; padding: 22px 0 0; }
-    .dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--paper-line); transition: background .2s, transform .2s; }
-    .dots span.on { background: var(--moss); transform: scale(1.3); }
-    .dots span.done { background: var(--sage-dark); }
+    /* Progress: one short word per question, so you can see what's still to come */
+    .steps { display: flex; flex-wrap: wrap; gap: 4px 2px; justify-content: center; list-style: none; padding: 20px 12px 0; margin: 0; font-size: 14px; }
+    .steps li { padding: 5px 10px; border-radius: 999px; color: #a3a68c; transition: background .2s, color .2s; }
+    .steps li.done { color: var(--moss); }
+    .steps li.on { background: var(--moss); color: var(--paper); }
+    @media (max-width: 420px) { .steps { font-size: 13px; } .steps li { padding: 4px 7px; } }
 
     form { flex: 1; display: flex; flex-direction: column; }
     .slide { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 620px; margin: 0 auto; padding: 24px 22px; }
@@ -75,6 +81,13 @@ sitemap: false
     .btn[hidden] { display: none; }
     .btn:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
 
+    .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 34px 12px; background: #fff; color: var(--ink);
+      border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+    .kind:hover { border-color: var(--moss); background: var(--paper-deep); }
+    .kind[aria-pressed="true"] { border: 2px solid var(--moss); background: var(--paper-deep); }
+    .kind:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+
     #pvEntry .pv-entry { background: #fff; border: 1px solid var(--paper-line); padding: 22px 20px; border-radius: 10px; }
     .note { font-size: 14px; color: var(--ink-faint); }
 
@@ -85,46 +98,57 @@ sitemap: false
   </style>
 </head>
 <body>
-  <div class="dots" id="dots" aria-hidden="true"></div>
+  <ol class="steps" id="steps" aria-hidden="true"></ol>
+  <p class="sr" id="stepOf" aria-live="polite"></p>
 
   <form id="wizard" novalidate autocomplete="off">
-    <section class="slide" data-step="name">
-      <h1 tabindex="-1">Who are you adding?</h1>
-      <label class="sr" for="name">Full name</label>
-      <input type="text" id="name" placeholder="Full name, e.g. Ellen Hogan">
+    <section class="slide" data-step="kind">
+      <h1 tabindex="-1">What are you adding?</h1>
+      <div class="kinds">
+        <button type="button" class="kind" data-kind="person" aria-pressed="false">A person</button>
+        <button type="button" class="kind" data-kind="place" aria-pressed="false">A place</button>
+        <button type="button" class="kind" data-kind="org" aria-pressed="false">A business</button>
+        <button type="button" class="kind" data-kind="topic" aria-pressed="false">A topic</button>
+      </div>
+    </section>
+
+    <section class="slide" data-step="name" data-label="who" hidden>
+      <h1 tabindex="-1" data-t="nameQ"></h1>
+      <label class="sr" for="name">Name</label>
+      <input type="text" id="name">
       <p class="problem" id="nameProblem" role="alert" hidden></p>
     </section>
 
-    <section class="slide" data-step="years" hidden>
-      <h1 tabindex="-1">When did <span data-name>they</span> live?</h1>
+    <section class="slide" data-step="years" data-label="When" data-kinds="person org place" hidden>
+      <h1 tabindex="-1" data-t="yearsQ"></h1>
       <div class="pair">
-        <div><label class="sr" for="born">Born</label><input type="text" id="born" placeholder="Born, e.g. 1831" inputmode="numeric"></div>
-        <div><label class="sr" for="died">Died</label><input type="text" id="died" placeholder="Died, e.g. 1876" inputmode="numeric"></div>
+        <div><label class="sr" for="born" data-t="fromLabel"></label><input type="text" id="born" inputmode="numeric"></div>
+        <div><label class="sr" for="died" data-t="toLabel"></label><input type="text" id="died" inputmode="numeric"></div>
       </div>
     </section>
 
-    <section class="slide" data-step="life" hidden>
-      <h1 tabindex="-1">Where did <span data-name>they</span> live, and what did they do?</h1>
+    <section class="slide" data-step="life" data-label="Where" data-kinds="person org place" hidden>
+      <h1 tabindex="-1" data-t="lifeQ"></h1>
       <div class="stack">
-        <div><label class="sr" for="address">Address in Carlton</label><input type="text" id="address" placeholder="Address, e.g. 12 Pelham Street"></div>
-        <div><label class="sr" for="job">Occupation</label><input type="text" id="job" placeholder="Occupation, e.g. publican"></div>
+        <div><label class="sr" for="address">Address in Carlton</label><input type="text" id="address"></div>
+        <div><label class="sr" for="job" data-t="jobLabel"></label><input type="text" id="job"></div>
       </div>
     </section>
 
-    <section class="slide" data-step="story" hidden>
-      <h1 tabindex="-1">What do you know about <span data-name>them</span>?</h1>
-      <label class="sr" for="story">Their story</label>
+    <section class="slide" data-step="story" data-label="Story" hidden>
+      <h1 tabindex="-1" data-t="storyQ"></h1>
+      <label class="sr" for="story">The story</label>
       <textarea id="story" rows="8" placeholder="A few sentences is plenty."></textarea>
       <p class="problem" id="storyProblem" role="alert" hidden></p>
     </section>
 
-    <section class="slide" data-step="sources" hidden>
+    <section class="slide" data-step="sources" data-label="Sources" hidden>
       <h1 tabindex="-1">Where did you find this?</h1>
       <label class="sr" for="sources">Sources, one per line</label>
-      <textarea id="sources" rows="5" placeholder="One per line, e.g.&#10;Argus, 7 December 1859, p. 3&#10;Family memory"></textarea>
+      <textarea id="sources" rows="5" placeholder="Optional. One per line, e.g.&#10;Argus, 7 December 1859, p. 3&#10;Family memory"></textarea>
     </section>
 
-    <section class="slide" data-step="you" hidden>
+    <section class="slide" data-step="you" data-label="You" hidden>
       <h1 tabindex="-1">Your email</h1>
       <p class="sub">Only the editors see it.</p>
       <label class="sr" for="contact">Email or phone</label>
@@ -133,15 +157,19 @@ sitemap: false
       <p class="problem" id="youProblem" role="alert" hidden></p>
     </section>
 
-    <section class="slide wide" data-step="check" hidden>
+    <section class="slide wide" data-step="check" data-label="Check" hidden>
       <h1 tabindex="-1">Look right?</h1>
       <div id="pvEntry"></div>
+      <p class="problem" id="sendProblem" role="alert" hidden></p>
     </section>
 
     <section class="slide" data-step="done" hidden>
       <h1 tabindex="-1">Thank you!</h1>
-      <p class="note">Preview only: nothing was sent.</p>
+      <p class="note" id="doneNote">The editors will read it soon.</p>
     </section>
+
+    <!-- Left empty by people; bots that fill it are ignored by the script -->
+    <div class="sr" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
 
     <div class="bar" id="bar">
       <button type="button" class="btn back" id="backBtn">← Back</button>
@@ -160,11 +188,43 @@ sitemap: false
   const val = (id) => $(id).value.trim();
   const form = $('wizard');
   const slides = [...document.querySelectorAll('.slide')];
-  const QUESTIONS = slides.length - 1; // every slide but "done"
-  const KEY = 'cg-add-a-person-v1';
+  const KEY = 'cg-add-an-entry-v1';
   const FIELDS = ['name', 'born', 'died', 'address', 'job', 'story', 'sources', 'contact', 'licence'];
-  const PROBLEMS = ['nameProblem', 'storyProblem', 'youProblem'];
+  const PROBLEMS = ['nameProblem', 'storyProblem', 'youProblem', 'sendProblem'];
+  // The contribution form's Apps Script (apps-script/Code.gs)
+  const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
+  let kind = '';
+
+  // The words on each slide, by type. {n} is the name given on slide two.
+  const TEXT = {
+    person: {
+      nameQ: 'Who are you adding?', namePh: 'Full name, e.g. Ellen Hogan',
+      yearsQ: 'When did {n} live?', fromLabel: 'Born', fromPh: 'Born (optional)', toLabel: 'Died', toPh: 'Died (optional)',
+      lifeQ: 'Where did {n} live, and what did they do?', addressPh: 'Address (optional)', jobLabel: 'Occupation', jobPh: 'Occupation (optional)',
+      storyQ: 'What do you know about {n}?'
+    },
+    place: {
+      nameQ: 'Which place?', namePh: 'Name, e.g. Trades Hall',
+      yearsQ: 'When was it there?', fromLabel: 'Built', fromPh: 'Built (optional)', toLabel: 'Gone', toPh: 'Gone (optional)',
+      lifeQ: 'Where is it, and what was it used for?', addressPh: 'Address (optional)', jobLabel: 'Use', jobPh: 'Use (optional)',
+      storyQ: 'What do you know about {n}?'
+    },
+    org: {
+      nameQ: 'What was it called?', namePh: 'Name, e.g. Carlton Brewery',
+      yearsQ: 'When was it open?', fromLabel: 'Opened', fromPh: 'Opened (optional)', toLabel: 'Closed', toPh: 'Closed (optional)',
+      lifeQ: 'Where was it, and what did it do?', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
+      storyQ: 'What do you know about {n}?'
+    },
+    topic: {
+      nameQ: 'What\'s the topic?', namePh: 'e.g. The 1880s land boom',
+      storyQ: 'What should people know?'
+    }
+  };
+  const SHORT = { person: 'them', place: 'it', org: 'it', topic: 'it' };
+
+  // Slides for the chosen type, in order
+  const route = () => slides.filter((s) => !s.dataset.kinds || s.dataset.kinds.split(' ').includes(kind));
 
   // Same file-name rule as the contribution form and apps-script/Code.gs
   const fileNameOf = (t) => String(t).trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9_\-]/g, '').replace(/--+/g, '-');
@@ -173,28 +233,29 @@ sitemap: false
   function collect() {
     const name = val('name').replace(/\s+/g, ' ');
     const parts = name.split(' ');
-    const surname = parts.length > 1 ? parts.pop() : '';
+    const surname = kind === 'person' && parts.length > 1 ? parts.pop() : '';
+    const dated = kind !== 'topic';
     return {
-      recordId: fileNameOf(name), title: name, kind: 'person',
-      forenames: parts.join(' '), surname,
+      recordId: fileNameOf(name), title: name, kind,
+      forenames: kind === 'person' ? parts.join(' ') : '', surname,
       authors: [], kept: false,
       credits: { community: true, computerDraft: false, computerAdditions: false },
-      dates: { from: val('born'), to: val('died'), approximate: false },
+      dates: dated ? { from: val('born'), to: val('died'), approximate: false } : {},
       otherNames: [], legalStatuses: [], chronology: [], relations: [], recordSources: [],
-      places: val('address') ? [{ address: val('address') }] : [],
-      occupations: val('job') ? [{ term: val('job') }] : [],
+      places: dated && val('address') ? [{ address: val('address') }] : [],
+      occupations: dated && val('job') ? [{ term: val('job') }] : [],
       sources: val('sources').split('\n').map((t) => t.trim()).filter(Boolean)
         .map((t) => (/^https?:\/\/\S+$/.test(t) ? { href: t } : { text: t })),
       summary: '',
       articleHtml: val('story').split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join(''),
-      note: 'Contributed through the Add a person page'
+      note: 'Contributed through the Add an entry page'
     };
   }
 
   /* Kept on this device until Finish */
   const isBox = (f) => $(f).type === 'checkbox';
   function save() {
-    const d = {};
+    const d = { kind };
     FIELDS.forEach((f) => { d[f] = isBox(f) ? $(f).checked : $(f).value; });
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* private mode */ }
   }
@@ -204,12 +265,28 @@ sitemap: false
   }
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (TEXT[d.kind]) kind = d.kind;
     FIELDS.forEach((f) => { if (f in d) { if (isBox(f)) $(f).checked = !!d[f]; else $(f).value = d[f]; } });
   } catch (e) { /* ignore */ }
 
-  function firstName() {
-    const n = val('name').split(/\s+/)[0];
-    return /^(mr|mrs|miss|ms|dr|rev)\.?$/i.test(n) ? val('name') : n;
+  // How the questions name the subject: a first name, or the place's name
+  function shortName() {
+    const full = val('name');
+    if (kind !== 'person') return full || SHORT[kind];
+    const n = full.split(/\s+/)[0];
+    return /^(mr|mrs|miss|ms|dr|rev)\.?$/i.test(n) ? full : (n || SHORT.person);
+  }
+
+  function applyText() {
+    const t = TEXT[kind] || TEXT.person;
+    const fill = (s) => (s || '').replace('{n}', shortName());
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = fill(t[el.dataset.t]); });
+    $('name').placeholder = t.namePh;
+    $('born').placeholder = t.fromPh || '';
+    $('died').placeholder = t.toPh || '';
+    $('address').placeholder = t.addressPh || '';
+    $('job').placeholder = t.jobPh || '';
+    document.querySelectorAll('.kind').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
   }
 
   async function problem(step) {
@@ -242,47 +319,113 @@ sitemap: false
     $(p.focus).focus();
   }
 
-  function show(i) {
-    current = i;
-    slides.forEach((s, n) => { s.hidden = n !== i; });
-    const step = slides[i].dataset.step;
-    document.querySelectorAll('[data-name]').forEach((el) => { el.textContent = firstName() || 'they'; });
+  function show(slide) {
+    const steps = route();
+    current = steps.indexOf(slide);
+    slides.forEach((s) => { s.hidden = s !== slide; });
+    const step = slide.dataset.step;
+    applyText();
     if (step === 'check') {
       $('pvEntry').innerHTML = TEIEntry.render(TEIEntry.build(collect()));
       // Links in the preview would leave the page
       $('pvEntry').querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
     }
-    $('backBtn').hidden = i === 0 || step === 'done';
-    $('nextBtn').textContent = step === 'check' ? 'Finish' : step === 'done' ? 'Add someone else' : 'Next';
+    $('backBtn').hidden = current === 0 || step === 'done';
+    // Picking a type moves on by itself
+    $('nextBtn').hidden = step === 'kind';
+    nextLabel();
     $('bar').classList.toggle('wide', step === 'check');
-    $('dots').replaceChildren(...Array.from({ length: QUESTIONS }, (_, n) => {
-      const d = document.createElement('span');
-      d.className = n === i ? 'on' : n < i ? 'done' : '';
-      return d;
+    // One word per question. Before a type is picked, show a person's.
+    const label = (sl) => (sl.dataset.label === 'who' ? (kind && kind !== 'person' ? 'What' : 'Who') : sl.dataset.label);
+    const asked = (kind ? steps : slides.filter((sl) => !sl.dataset.kinds || sl.dataset.kinds.includes('person'))).filter((sl) => sl.dataset.label);
+    const at = asked.indexOf(slide);
+    $('steps').replaceChildren(...asked.map((sl, n) => {
+      const li = document.createElement('li');
+      li.textContent = label(sl);
+      li.className = step === 'done' || n < at ? 'done' : n === at ? 'on' : '';
+      return li;
     }));
+    $('stepOf').textContent = at >= 0 ? `Step ${at + 1} of ${asked.length}: ${label(slide)}` : '';
     window.scrollTo({ top: 0 });
-    const input = slides[i].querySelector('input, textarea');
-    (input || slides[i].querySelector('h1')).focus({ preventScroll: true });
+    const focus = step === 'kind' ? (slide.querySelector('[aria-pressed="true"]') || slide.querySelector('.kind')) : slide.querySelector('input, textarea');
+    (focus || slide.querySelector('h1')).focus({ preventScroll: true });
+  }
+
+  // On a slide where everything can be left blank, Next reads Skip until something is typed
+  const OPTIONAL = ['years', 'life', 'sources'];
+  function nextLabel() {
+    const slide = route()[current];
+    const step = slide.dataset.step;
+    const empty = ![...slide.querySelectorAll('input, textarea')].some((i) => i.value.trim());
+    $('nextBtn').textContent = step === 'check' ? (ENDPOINT ? 'Send' : 'Finish') : step === 'done' ? 'Add another'
+      : OPTIONAL.includes(step) && empty ? 'Skip' : 'Next';
+  }
+
+  // Sends the entry the same way the contribution form does
+  let sending = false;
+  async function send() {
+    if (!ENDPOINT) { $('doneNote').textContent = 'Preview only: nothing was sent.'; return true; }
+    if (sending) return false;
+    const entry = collect();
+    const xml = TEIEntry.build(entry);
+    const bad = TEIEntry.check(entry).find((c) => c.level === 'error');
+    if (bad) { showProblem({ el: 'sendProblem', focus: 'nextBtn', text: bad.text }); return false; }
+    sending = true;
+    $('nextBtn').disabled = true;
+    $('nextBtn').textContent = 'Sending…';
+    showProblem(null);
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          formVersion: 3, xml, targetId: '', website: $('website').value,
+          // Goes to the private submissions sheet only, never into the entry
+          contact: val('contact'),
+          records: [],
+          newEntry: true
+        })
+      });
+      const result = await res.json();
+      if (result.status !== 'success') throw new Error(result.message || 'It wasn\'t accepted.');
+      return true;
+    } catch (err) {
+      showProblem({ el: 'sendProblem', focus: 'nextBtn', text: `Didn't send: ${err.message} Please try again.` });
+      return false;
+    } finally {
+      sending = false;
+      $('nextBtn').disabled = false;
+      nextLabel();
+    }
   }
 
   async function next() {
-    const step = slides[current].dataset.step;
-    if (step === 'done') { clear(); return show(0); }
-    // Interface only: Finish sends nothing yet
-    if (step === 'check') { clear(); return show(current + 1); }
+    const steps = route();
+    const step = steps[current].dataset.step;
+    if (step === 'done') { kind = ''; return show(steps[0]); }
+    if (step === 'check') {
+      const ok = await send();
+      if (ok) { clear(); show(steps[current + 1]); }
+      return;
+    }
     const p = await problem(step);
     showProblem(p);
-    if (!p) show(current + 1);
+    if (!p) show(steps[current + 1]);
   }
+  document.querySelectorAll('.kind').forEach((b) => b.addEventListener('click', () => {
+    kind = b.dataset.kind;
+    save();
+    show(route()[1]);
+  }));
   $('nextBtn').addEventListener('click', next);
-  $('backBtn').addEventListener('click', () => { showProblem(null); show(current - 1); });
+  $('backBtn').addEventListener('click', () => { showProblem(null); show(route()[current - 1]); });
   form.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('input[type="text"]')) { e.preventDefault(); next(); }
   });
   form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('input', save);
+  form.addEventListener('input', () => { save(); nextLabel(); });
   form.addEventListener('change', save);
-  show(0);
+  show(slides[0]);
 })();
 </script>
 </body>
