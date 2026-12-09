@@ -43,6 +43,8 @@ sitemap: false
     .steps li { padding: 5px 10px; border-radius: 999px; color: #a3a68c; transition: background .2s, color .2s; }
     .steps li.done { color: var(--moss); }
     .steps li.on { background: var(--moss); color: var(--paper); }
+    .steps s { opacity: .55; }
+    .steps li.on s { opacity: .7; }
     @media (max-width: 420px) { .steps { font-size: 13px; padding-left: 6px; padding-right: 6px; gap: 4px 0; } .steps li { padding: 4px 6px; } .pair input[type="text"] { font-size: 17px; padding-left: 12px; padding-right: 12px; } }
 
     form { flex: 1; display: flex; flex-direction: column; }
@@ -106,12 +108,12 @@ sitemap: false
   <form id="wizard" novalidate autocomplete="off">
     <section class="slide" data-step="kind" data-label="who">
       <p class="pre"><span class="ws">Who? What? Where? When?</span> Contribute something about Carlton</p>
-      <h1 tabindex="-1">I want to tell you about…</h1>
+      <h1 tabindex="-1">I want to tell you about a Carlton…</h1>
       <div class="kinds">
-        <button type="button" class="kind" data-kind="person" aria-pressed="false">a person</button>
-        <button type="button" class="kind" data-kind="place" aria-pressed="false">a place</button>
-        <button type="button" class="kind" data-kind="org" aria-pressed="false">a business</button>
-        <button type="button" class="kind" data-kind="topic" aria-pressed="false">a topic</button>
+        <button type="button" class="kind" data-kind="person" aria-pressed="false">Person</button>
+        <button type="button" class="kind" data-kind="place" aria-pressed="false">Place</button>
+        <button type="button" class="kind" data-kind="org" aria-pressed="false">Business</button>
+        <button type="button" class="kind" data-kind="topic" aria-pressed="false">Topic</button>
       </div>
     </section>
 
@@ -348,7 +350,12 @@ sitemap: false
     const at = asked.indexOf(slide.dataset.label);
     $('steps').replaceChildren(...asked.map((l, n) => {
       const li = document.createElement('li');
-      li.textContent = label(l);
+      // Once a type is picked, Who/What stays but the part that doesn't apply is struck through
+      if (l === 'who' && kind) {
+        const person = kind === 'person';
+        const part = (t, off) => { const e = document.createElement(off ? 's' : 'span'); e.textContent = t; return e; };
+        li.append(part('Who', !person), part('/', true), part('What', person));
+      } else li.textContent = label(l);
       li.className = step === 'done' || n < at ? 'done' : n === at ? 'on' : '';
       return li;
     }));
