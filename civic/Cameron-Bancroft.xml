@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://historicalesque.github.io/carlton/schema/carlton.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" type="person" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Cameron Bancroft</title>
+        <respStmt key="community">
+          <resp>Credited as</resp>
+          <name>Community Contribution</name>
+        </respStmt>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Carlton Common Ground</publisher>
+        <idno type="entry">Cameron-Bancroft</idno>
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>Contributed through the website.</p>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc status="draft">
+      <change when="2026-12-10" type="created">Contributed through the Add an entry page.</change>
+    </revisionDesc>
+  </teiHeader>
+  <standOff>
+    <listPerson>
+      <person xml:id="subject">
+        <persName type="main"><forename>Cameron</forename><surname>Bancroft</surname></persName>
+        <birth when="2020">2020</birth>
+        <death when="2020">2020</death>
+        <occupation>Abrasive materials technician</occupation>
+        <residence>
+          <placeName>123 Example Street</placeName>
+        </residence>
+      </person>
+    </listPerson>
+  </standOff>
+  <text>
+    <body>
+      <div type="detail">
+        <p>Blah blah blah</p>
+      </div>
+    </body>
+    <back>
+      <div type="bibliography">
+        <listBibl>
+          <bibl>Newspaper</bibl>
+        </listBibl>
+      </div>
+    </back>
+  </text>
+</TEI>
