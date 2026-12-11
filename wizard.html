@@ -145,6 +145,10 @@ sitemap: false
     .foot { text-align: center; padding: 0 22px 20px; font-size: 14px; }
     .foot a { color: var(--ink-faint); }
     .foot a:hover { color: var(--moss); }
+    .cta-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .what { font: inherit; font-size: 15px; background: none; border: 1px solid var(--sage-dark); border-radius: 999px; padding: 6px 14px; color: var(--moss-deep); cursor: pointer; }
+    .what[aria-expanded="true"] { background: var(--paper-deep); border-color: var(--moss); }
+    .what-text { font-size: 15px; color: var(--ink); background: var(--paper-deep); border-radius: 8px; padding: 10px 14px; margin-top: 10px; }
     .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 22px 12px; background: #fff; color: var(--ink);
       border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -224,7 +228,11 @@ sitemap: false
         <div class="fl"><label class="lbl" for="died" data-t="toLabel"></label><input type="text" id="died" inputmode="numeric"></div>
       </div>
       <div class="cta" data-pick-only hidden>
-        <a class="out" id="troveSearch" target="_blank" rel="noopener">Search Trove ↗</a>
+        <div class="cta-row">
+          <a class="out" id="troveSearch" target="_blank" rel="noopener">Search Trove ↗</a>
+          <button type="button" class="what" id="whatTrove" aria-expanded="false" aria-controls="troveWhat">What’s Trove?</button>
+        </div>
+        <p class="what-text" id="troveWhat" hidden>The National Library’s free newspaper database.</p>
         <p class="fine" data-t="troveHint"></p>
       </div>
     </section>
@@ -693,6 +701,11 @@ sitemap: false
     }));
   }
   $('reroll').addEventListener('click', roll);
+  $('whatTrove').addEventListener('click', () => {
+    const open = $('troveWhat').hidden;
+    $('troveWhat').hidden = !open;
+    $('whatTrove').setAttribute('aria-expanded', String(open));
+  });
   $('unsureBtn').addEventListener('click', () => {
     const open = $('tryBox').hidden;
     $('tryBox').hidden = !open;
