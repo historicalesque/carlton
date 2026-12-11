@@ -8,9 +8,12 @@ sitemap: false
   a business or a topic. The first slide picks the type; each type then
   skips the slides it doesn't need (a topic has no years or address).
   "I'm not sure…" offers four directory listings to write up instead; one
-  is prefilled into the slides and cited in the entry.
+  is prefilled into the slides and cited in the entry. wizard?try opens with
+  them showing: it's the address to share, and the link preview's (og:url).
+  After a pick, the story starts with a line from the listing, and a Trove
+  search sits above it; Next asks once if the name or the story is unchanged.
 
-  Standalone (no site menu or footer) and not linked from any page; search
+  Standalone (no site menu; the footer links home) and not linked from any page; search
   engines are asked not to list it. It builds the entry with the contribution
   form's TEI builder (scripts/tei.js) and shows it as the site would.
 
@@ -29,6 +32,19 @@ sitemap: false
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Add an entry · Carlton Common Ground</title>
+  <!-- Link previews on social media. Absolute addresses, as the previews need them -->
+  {%- assign share_base = "https://historicalesque.github.io/carlton/" %}
+  <meta name="description" content="Pick a name from an old Melbourne directory, look them up in Trove’s historic newspapers, and add their story to a community history of Carlton.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Carlton Common Ground">
+  <meta property="og:title" content="Help write the history of Carlton">
+  <meta property="og:description" content="Pick a name from an old Melbourne directory, look them up in Trove’s historic newspapers, and add their story to a community history of Carlton.">
+  <meta property="og:url" content="{{ share_base }}wizard?try">
+  <meta property="og:image" content="{{ share_base }}images/share-wizard.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An old survey map of Carlton, Melbourne">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -45,8 +61,10 @@ sitemap: false
     .steps li { padding: 5px 10px; border-radius: 999px; color: #a3a68c; transition: background .2s, color .2s; }
     .steps li.done { color: var(--moss); }
     .steps li.on { background: var(--moss); color: var(--paper); }
-    .steps s { opacity: .55; }
-    .steps li.on s { opacity: .7; }
+    /* A step this type skips, or the half of Who/What that doesn't apply, is greyed; the half that does is underlined */
+    .steps .off { opacity: .45; }
+    .steps li.on .off { opacity: .6; }
+    .steps .pick { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
     @media (max-width: 420px) { .steps { font-size: 13px; padding-left: 6px; padding-right: 6px; gap: 4px 0; } .steps li { padding: 4px 6px; } .pair input[type="text"] { font-size: 17px; padding-left: 12px; padding-right: 12px; } }
 
     form { flex: 1; display: flex; flex-direction: column; }
@@ -111,7 +129,13 @@ sitemap: false
     .field { display: block; font-size: 17px; margin: 26px 0 10px; }
     .tag { white-space: nowrap; display: inline-block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); border: 1px solid var(--paper-line); padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
     .field + input + .fine, .problem + .fine { margin-left: 0; }
-    .unsure { display: block; margin: 16px auto 0; font: inherit; font-size: 16px; background: none; border: 0; color: var(--moss-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px; }
+    .pre a { color: inherit; }
+    .unsure { display: block; width: 100%; margin: 14px 0 0; font: inherit; font-family: var(--font-serif); font-size: clamp(1.1rem, 3.6vw, 1.25rem); background: none; color: var(--moss-deep);
+      border: 1px dashed var(--sage-dark); border-radius: 12px; padding: 16px 12px; cursor: pointer; }
+    .unsure:hover, .unsure[aria-expanded="true"] { border-style: solid; border-color: var(--moss); background: var(--paper-deep); }
+    .unsure:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+    .unsure small { display: block; font-family: var(--font-ui); font-size: 14px; color: var(--ink-faint); margin-top: 2px; }
+    .next-up { font-size: 14px; color: var(--ink-faint); text-align: center; margin-top: 22px; }
     .try { font-family: var(--font-serif); font-weight: normal; font-size: 1.3rem; margin: 22px 0 12px; }
     .tries { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .try-card { font: inherit; text-align: left; background: #fff; border: 1px dashed var(--sage-dark); border-radius: 10px; padding: 14px; cursor: pointer; }
@@ -123,6 +147,8 @@ sitemap: false
     .eg b { font-weight: 700; color: var(--ink); }
     .cta { margin-top: 22px; }
     .cta .fine { margin-left: 0; }
+    .research { margin: -10px 0 18px; }
+    .research .sub { margin: 0 0 12px; }
     .out { display: inline-block; border: 1px solid var(--moss); color: var(--moss-deep); border-radius: 10px; padding: 11px 18px; text-decoration: none; font-size: 16px; }
     .out:hover { background: var(--paper-deep); }
     .fl .lbl { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--moss); margin: 0 0 5px 4px; visibility: hidden; }
@@ -172,7 +198,7 @@ sitemap: false
 
   <form id="wizard" novalidate autocomplete="off">
     <section class="slide" data-step="kind" data-label="who">
-      <p class="pre"><span class="ws">Who? What? Where? When?</span> Contribute something about Carlton</p>
+      <p class="pre"><span class="ws">Who? What? Where? When?</span> Add to <a href="./">Carlton Common Ground</a>, a community history of Carlton, Melbourne</p>
       <h1 tabindex="-1">I want to tell you about a Carlton…</h1>
       <div class="kinds">
         <button type="button" class="kind" data-kind="person" aria-pressed="false"><span class="ico" aria-hidden="true">👤</span>Person</button>
@@ -180,11 +206,12 @@ sitemap: false
         <button type="button" class="kind" data-kind="org" aria-pressed="false"><span class="ico" aria-hidden="true">🏭</span>Business</button>
         <button type="button" class="kind" data-kind="topic" aria-pressed="false"><span class="ico" aria-hidden="true">💡</span>Topic</button>
       </div>
-      <button type="button" class="unsure" id="unsureBtn" aria-expanded="false" aria-controls="tryBox">I’m not sure…</button>
+      <button type="button" class="unsure" id="unsureBtn" aria-expanded="false" aria-controls="tryBox">I’m not sure…<small>Show me a name from the old directories</small></button>
       <div id="tryBox" hidden>
         <div class="try-head"><h2 class="try">Try these…</h2><button type="button" class="reroll" id="reroll">↻ Others</button></div>
         <div class="tries" id="tries"></div>
       </div>
+      <p class="next-up">Takes a few minutes. The editors read every entry before it goes on the site.</p>
     </section>
 
     <!-- After a "Try these…" pick only; not one of the steps along the top -->
@@ -254,7 +281,10 @@ sitemap: false
 
     <section class="slide" data-step="story" data-label="Why" hidden>
       <h1 tabindex="-1" data-t="storyQ"></h1>
-      <p class="sub" data-pick-only hidden>Found more on <a id="troveMore" target="_blank" rel="noopener">Trove</a>? Share it here.</p>
+      <div class="cta research" data-pick-only hidden>
+        <p class="sub">Look them up, then add what you find. Even one date or detail helps.</p>
+        <a class="out" id="troveMore" target="_blank" rel="noopener">Search Trove ↗</a>
+      </div>
       <label class="sr" for="story">The story</label>
       <textarea id="story" rows="8" placeholder="A few sentences is plenty."></textarea>
       <p class="problem" id="storyProblem" role="alert" hidden></p>
@@ -355,7 +385,9 @@ sitemap: false
       storyQ: 'Why? Tell us the story.'
     }
   };
-  const SHORT = { person: 'them', place: 'it', org: 'it', topic: 'it' };
+  const SHORT = { person: 'they', place: 'it', org: 'it', topic: 'it' };
+  // On the Why slide after a "Try these…" pick: what to look for
+  const ASK = { person: 'What did Trove say about them? When did they arrive or leave?', org: 'What did Trove say about it? When did it open or close?' };
 
   // Slides for the chosen type, in order
   const route = () => slides.filter((s) => (!s.dataset.kinds || s.dataset.kinds.split(' ').includes(kind))
@@ -376,6 +408,17 @@ sitemap: false
   }
 
   const named = () => $('creditNamed').checked && !!val('author');
+
+  // The first line of the story after a pick, from the slides so far:
+  // "Wm. King, boot manufacturer, is listed at 27 Ballarat Street in the 1878 directory."
+  function starterOf(rec) {
+    const name = val('name').replace(/^(.*?),\s*(.*)$/, '$2 $1') || rec.name;
+    const job = val('job') ? `, ${val('job').charAt(0).toLowerCase()}${val('job').slice(1)},` : '';
+    const at = val('address') ? ` at ${val('address')}` : '';
+    return `${name}${job} is listed${at} in the ${rec.year} directory.`;
+  }
+  // A gentle second look, once per slide, before going on as it is
+  const nudged = new Set();
 
   function directorySource(rec) {
     return {
@@ -429,6 +472,8 @@ sitemap: false
   function shortName() {
     const full = val('name');
     if (kind !== 'person') return full || SHORT[kind];
+    // A directory listing's name ("King, Wm.") reads badly in a question
+    if (pick || full.includes(',')) return SHORT.person;
     // "Hayes, Henry" (as the directory has it) → Henry; "Hymans, A." → A. Hymans
     const flipped = full.replace(/^(.*?),\s*(.*)$/, '$2 $1');
     const n = flipped.split(/\s+/)[0];
@@ -444,6 +489,7 @@ sitemap: false
     $('died').placeholder = t.toPh || '';
     $('address').placeholder = t.addressPh || '';
     $('job').placeholder = t.jobPh || '';
+    $('story').placeholder = pick && ASK[kind] ? ASK[kind] : 'A few sentences is plenty.';
     $('jobBox').hidden = !t.jobPh;
     document.querySelectorAll('[data-pick-only]').forEach((el) => { el.hidden = pick === null; });
     $('moreLine').hidden = pick !== null;
@@ -467,6 +513,10 @@ sitemap: false
         } catch (e) { /* the editors will catch a clash */ }
       }
       if (taken) return { el: 'nameProblem', focus: 'name', text: `${val('name')} is already on the site. `, link: `civic?id=${encodeURIComponent(taken)}` };
+      if (pick && !nudged.has('name') && (val('name') === pick.name || val('job') === pick.job)) {
+        nudged.add('name');
+        return { el: 'nameProblem', focus: val('name') === pick.name ? 'name' : 'job', text: 'Still shortened? Write it out in full, or press Next to keep it as it is.' };
+      }
     }
     if (step === 'sources') {
       if ($('srcTrove').checked && !/^https?:\/\/(\w+\.)?trove\.nla\.gov\.au\//i.test(val('trove'))) {
@@ -475,6 +525,10 @@ sitemap: false
       if ($('srcOther').checked && !val('other')) return { el: 'howProblem', focus: 'other', text: 'Add a link, or where you found it.' };
     }
     if (step === 'story' && !val('story')) return { el: 'storyProblem', focus: 'story', text: 'Write a sentence or two.' };
+    if (step === 'story' && pick && !nudged.has('story') && val('story') === pick.starter) {
+      nudged.add('story');
+      return { el: 'storyProblem', focus: 'story', text: 'Found anything on Trove? Add it here, or press Next to send it as it is.' };
+    }
     if (step === 'you') {
       if ($('creditNamed').checked && !val('author')) return { el: 'youProblem', focus: 'author', text: 'Add your name, or choose Anonymous.' };
       if (!$('licence').checked) return { el: 'youProblem', focus: 'licence', text: 'Tick the licence box to go on.' };
@@ -498,6 +552,12 @@ sitemap: false
     slides.forEach((s) => { s.hidden = s !== slide; });
     const step = slide.dataset.step;
     applyText();
+    // After a pick, the story starts with what the listing says; it's written once, so it can be cleared
+    if (step === 'story' && pick && !pick.starter && !val('story')) {
+      pick.starter = starterOf(pick);
+      $('story').value = pick.starter;
+      save();
+    }
     if (step === 'check') {
       $('pvEntry').innerHTML = TEIEntry.render(TEIEntry.build(collect()));
       // Links in the preview would leave the page
@@ -519,19 +579,20 @@ sitemap: false
     // One word per question. Before a type is picked, show a person's.
     // Who/What is one crumb (the type and the name); it says Who or What once a type is picked
     const label = (l) => (l === 'who' ? (!kind ? 'Who/What' : kind === 'person' ? 'Who' : 'What') : l);
-    // Every crumb shows for every type, so the row keeps its length; ones a type skips are struck through
+    // Every crumb shows for every type, so the row keeps its length; ones a type skips are greyed
     const asked = [...new Set(slides.map((sl) => sl.dataset.label).filter(Boolean))];
     const used = new Set((kind ? steps : slides).map((sl) => sl.dataset.label));
     const at = asked.indexOf(slide.dataset.label);
     $('steps').replaceChildren(...asked.map((l, n) => {
       const li = document.createElement('li');
-      // Once a type is picked, Who/What stays but the part that doesn't apply is struck through
+      // Once a type is picked, Who/What stays: the part that applies is underlined, the other greyed
       if (l === 'who' && kind) {
         const person = kind === 'person';
-        const part = (t, off) => { const e = document.createElement(off ? 's' : 'span'); e.textContent = t; return e; };
-        li.append(part('Who', !person), part('/', true), part('What', person));
+        const part = (t, cls) => { const e = document.createElement('span'); e.className = cls; e.textContent = t; return e; };
+        li.append(part('Who', person ? 'pick' : 'off'), part('/', 'off'), part('What', person ? 'off' : 'pick'));
       } else if (!used.has(l)) {
-        const e = document.createElement('s');
+        const e = document.createElement('span');
+        e.className = 'off';
         e.textContent = label(l);
         li.append(e);
       } else li.textContent = label(l);
@@ -543,6 +604,8 @@ sitemap: false
     const focus = step === 'kind' ? (slide.querySelector('[aria-pressed="true"]') || slide.querySelector('.kind'))
       : step === 'you' ? null : slide.querySelector('input, textarea');
     (focus || slide.querySelector('h1')).focus({ preventScroll: true });
+    // Typing carries on after the first line of the story
+    if (step === 'story') { const end = $('story').value.length; $('story').setSelectionRange(end, end); }
   }
 
   // On a slide where everything can be left blank, Next reads Skip until something is typed
@@ -689,7 +752,9 @@ sitemap: false
       b.append(l, m);
       b.addEventListener('click', () => {
         kind = rec.kind;
-        pick = rec;
+        pick = { ...rec };
+        nudged.clear();
+        $('story').value = '';
         $('name').value = rec.name;
         $('job').value = rec.job;
         $('address').value = rec.address;
@@ -745,6 +810,8 @@ sitemap: false
     if ($(id).checked) box.focus();
   }));
   show(slides[0]);
+  // wizard?try (the link to share) opens "Try these…" straight away
+  if (new URLSearchParams(location.search).has('try') && !kind) $('unsureBtn').click();
 })();
 </script>
 </body>
