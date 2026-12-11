@@ -7,7 +7,7 @@ sitemap: false
   A few one-question slides for writing a new entry: a person, a place,
   a business or a topic. The first slide picks the type; each type then
   skips the slides it doesn't need (a topic has no years or address).
-  "Show me a name from the old directories" offers four directory listings to write up instead; one
+  "Give me ideas from the old street directories" offers four directory listings to write up instead; one
   is prefilled into the slides and cited in the entry. wizard?try opens with
   them showing: it's the address to share, and the link preview's (og:url).
   After a pick, the story starts with a line from the listing, and a Trove
@@ -129,11 +129,14 @@ sitemap: false
     .tag { white-space: nowrap; display: inline-block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); border: 1px solid var(--paper-line); padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
     .field + input + .fine, .problem + .fine { margin-left: 0; }
     .pre a { color: inherit; }
-    .unsure { display: block; width: 100%; margin: 14px 0 0; font: inherit; font-family: var(--font-serif); font-size: clamp(1.1rem, 3.6vw, 1.25rem); background: none; color: var(--moss-deep);
-      border: 1px dashed var(--sage-dark); border-radius: 12px; padding: 16px 12px; cursor: pointer; }
-    .unsure:hover, .unsure[aria-expanded="true"] { border-style: solid; border-color: var(--moss); background: var(--paper-deep); }
+    /* Styled like the type buttons above it (.kind) */
+    .unsure { display: block; width: 100%; margin: 14px 0 0; font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 22px 12px; background: #fff; color: var(--ink);
+      border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+    .unsure:hover { border-color: var(--moss); background: var(--paper-deep); }
+    .unsure[aria-expanded="true"] { border: 2px solid var(--moss); background: var(--paper-deep); }
     .unsure:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
-    .unsure small { display: block; font-family: var(--font-ui); font-size: 14px; color: var(--ink-faint); margin-top: 2px; }
+    .eg-box { margin-top: 12px; }
+    #egBtn { margin-top: 8px; }
     .next-up { font-size: 14px; color: var(--ink-faint); text-align: center; margin-top: 22px; }
     .try { font-family: var(--font-serif); font-weight: normal; font-size: 1.3rem; margin: 22px 0 12px; }
     .tries { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -145,7 +148,6 @@ sitemap: false
     .eg { color: var(--ink-faint); font-size: 15px; margin: -14px 0 22px; line-height: 1.5; }
     .eg b { font-weight: 700; color: var(--ink); }
     .eg-row { margin-top: 12px; }
-    .eg-row + .eg-row { margin-top: 20px; }
     .eg-raw { background: #fff; border: 1px solid var(--paper-line); border-radius: 10px; padding: 10px 14px; }
     .eg-raw .mono { font-size: 16px; color: var(--ink); }
     .eg-arr { text-align: center; color: var(--moss); font-size: 18px; line-height: 1; margin: 6px 0; }
@@ -214,7 +216,7 @@ sitemap: false
         <button type="button" class="kind" data-kind="org" aria-pressed="false"><span class="ico" aria-hidden="true">🏭</span>Business</button>
         <button type="button" class="kind" data-kind="topic" aria-pressed="false"><span class="ico" aria-hidden="true">💡</span>Topic</button>
       </div>
-      <button type="button" class="unsure" id="unsureBtn" aria-expanded="false" aria-controls="tryBox">Show me a name from the old directories →<small>Give me ideas from the old street directories</small></button>
+      <button type="button" class="unsure" id="unsureBtn" aria-expanded="false" aria-controls="tryBox">Give me ideas from the old street directories</button>
       <div id="tryBox" hidden>
         <h2 class="try">Try these…</h2>
         <div class="tries" id="tries"></div>
@@ -239,15 +241,11 @@ sitemap: false
       <h1 tabindex="-1" data-t="nameQ"></h1>
       <div class="eg" data-pick-only hidden>
         <p>Write it out in full, first name first:</p>
-        <div class="eg-row">
-          <p class="eg-raw"><span class="mono">16 Walker, M., ice cream <b>fctry</b></span></p>
+        <button type="button" class="what" id="egBtn" aria-expanded="false" aria-controls="egBox">Show me an example</button>
+        <div class="eg-row eg-box" id="egBox" hidden>
+          <p class="eg-raw"><span class="mono">16 Walker, <b>Wm.</b>, ice cream <b>fctry</b></span></p>
           <p class="eg-arr" aria-label="becomes">↓</p>
-          <div class="eg-fields"><p><i>Name</i>M. Walker</p><p><i>Occupation</i>Ice cream <b>factory</b></p></div>
-        </div>
-        <div class="eg-row">
-          <p class="eg-raw"><span class="mono">4 Smith, <b>Wm.</b>, <b>btchr</b></span></p>
-          <p class="eg-arr" aria-label="becomes">↓</p>
-          <div class="eg-fields"><p><i>Name</i><b>William</b> Smith</p><p><i>Occupation</i><b>Butcher</b></p></div>
+          <div class="eg-fields"><p><i>Name</i><b>William</b> Walker</p><p><i>Occupation</i>Ice cream <b>factory</b></p></div>
         </div>
       </div>
       <div class="stack">
@@ -372,7 +370,7 @@ sitemap: false
   const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
   let kind = '';
-  // "Show me a name…": the record picked from "Try these…" (below), or null
+  // "Give me ideas…": the record picked from "Try these…" (below), or null
   let pick = null;
 
   // The words on each slide, by type. {n} is the name given on slide two.
@@ -702,7 +700,7 @@ sitemap: false
     save();
     show(route()[1]);
   }));
-  /* ---------- "Show me a name…": four listings from the directories ---------- */
+  /* ---------- "Give me ideas…": four listings from the directories ---------- */
   // Two people and two businesses with no entry and no links (a numeric
   // entityID: the team hasn't linked them across years or to the electoral
   // rolls), whose listing is simple and has a shortened word or two to write
@@ -792,6 +790,11 @@ sitemap: false
     }));
   }
   $('reroll').addEventListener('click', roll);
+  $('egBtn').addEventListener('click', () => {
+    const open = $('egBox').hidden;
+    $('egBox').hidden = !open;
+    $('egBtn').setAttribute('aria-expanded', String(open));
+  });
   $('whatTrove').addEventListener('click', () => {
     const open = $('troveWhat').hidden;
     $('troveWhat').hidden = !open;
