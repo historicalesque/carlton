@@ -7,7 +7,7 @@ sitemap: false
   A few one-question slides for writing a new entry: a person, a place,
   a business or a topic. The first slide picks the type; each type then
   skips the slides it doesn't need (a topic has no years or address).
-  "I'm not sure…" offers four directory listings to write up instead; one
+  "Show me a name from the old directories" offers four directory listings to write up instead; one
   is prefilled into the slides and cited in the entry. wizard?try opens with
   them showing: it's the address to share, and the link preview's (og:url).
   After a pick, the story starts with a line from the listing, and a Trove
@@ -106,7 +106,6 @@ sitemap: false
     .btn:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
 
     .pre { color: var(--ink-faint); font-size: 15px; margin-bottom: 10px; }
-    .pre .ws { display: block; font-family: var(--font-serif); font-style: italic; color: var(--moss); font-size: 18px; margin-bottom: 2px; }
     .srcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
     .src input { position: absolute; opacity: 0; width: 1px; height: 1px; }
     .src { position: relative; }
@@ -154,21 +153,22 @@ sitemap: false
     .fl .lbl { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--moss); margin: 0 0 5px 4px; visibility: hidden; }
     .fl:has(input:not(:placeholder-shown)) .lbl { visibility: visible; }
     .stack .fl + .fl { margin-top: -6px; }
-    .try-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    #tryBox .reroll { display: block; margin: 14px auto 0; }
     .reroll { font: inherit; font-size: 15px; background: none; border: 1px solid var(--sage-dark); border-radius: 999px; padding: 5px 14px; color: var(--moss-deep); cursor: pointer; }
     .reroll:disabled { opacity: .5; cursor: default; }
     .tries { min-height: 40px; color: var(--ink-faint); }
     .reroll:hover { border-color: var(--moss); background: var(--paper-deep); }
-    .ref { max-width: 620px; margin: 14px auto 0; padding: 0 22px; font-size: 14px; color: var(--ink-faint); text-align: center; }
-    .ref .mono { color: var(--ink); font-size: 14px; }
-    .ref small { display: block; font-size: 13px; }
+    /* The listing being worked on, in the same box as on the explainer slide, above every slide after it */
+    .ref { width: 100%; max-width: 620px; margin: 16px auto 0; padding: 0 22px; }
+    .ref .listing-big { margin: 0; }
+    .ref[hidden] { display: none; }
     .ico { display: block; font-size: 1.6em; line-height: 1; margin-bottom: 8px; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
     .about-l { font-size: 16px; margin-bottom: 8px; }
     .listing-big { background: #fff; border: 1px solid var(--paper-line); border-radius: 10px; padding: 16px 18px; margin-bottom: 20px; }
     .listing-big .mono { font-size: 19px; display: block; }
     .listing-big small { display: block; color: var(--ink-faint); font-size: 14px; margin-top: 6px; }
     .about-notes { font-size: 16px; line-height: 1.5; padding-left: 20px; display: grid; gap: 8px; }
-    .foot { text-align: center; padding: 0 22px 20px; font-size: 14px; }
+    .foot { text-align: center; padding: 0 22px 20px; font-size: 14px; color: var(--ink-faint); }
     .foot a { color: var(--ink-faint); }
     .foot a:hover { color: var(--moss); }
     .cta-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -194,11 +194,11 @@ sitemap: false
 <body>
   <ol class="steps" id="steps" aria-hidden="true"></ol>
   <p class="sr" id="stepOf" aria-live="polite"></p>
-  <p class="ref" id="refCard" hidden>Working on <span class="mono" id="refListing"></span> <small id="refMeta"></small></p>
+  <div class="ref" id="refCard" hidden><p class="listing-big"><span class="mono" id="refListing"></span><small id="refMeta"></small></p></div>
 
   <form id="wizard" novalidate autocomplete="off">
     <section class="slide" data-step="kind" data-label="who">
-      <p class="pre"><span class="ws">Who? What? Where? When?</span> Add to <a href="./">Carlton Common Ground</a>, a community history of Carlton, Melbourne</p>
+      <p class="pre">Help us add information to <a href="./">Carlton Common Ground</a>, a community history of Carlton, Melbourne</p>
       <h1 tabindex="-1">I want to tell you about a Carlton…</h1>
       <div class="kinds">
         <button type="button" class="kind" data-kind="person" aria-pressed="false"><span class="ico" aria-hidden="true">👤</span>Person</button>
@@ -206,18 +206,19 @@ sitemap: false
         <button type="button" class="kind" data-kind="org" aria-pressed="false"><span class="ico" aria-hidden="true">🏭</span>Business</button>
         <button type="button" class="kind" data-kind="topic" aria-pressed="false"><span class="ico" aria-hidden="true">💡</span>Topic</button>
       </div>
-      <button type="button" class="unsure" id="unsureBtn" aria-expanded="false" aria-controls="tryBox">I’m not sure…<small>Show me a name from the old directories</small></button>
+      <button type="button" class="unsure" id="unsureBtn" aria-expanded="false" aria-controls="tryBox">Show me a name from the old directories →<small>Give me ideas from the old street directories</small></button>
       <div id="tryBox" hidden>
-        <div class="try-head"><h2 class="try">Try these…</h2><button type="button" class="reroll" id="reroll">↻ Others</button></div>
+        <h2 class="try">Try these…</h2>
         <div class="tries" id="tries"></div>
+        <button type="button" class="reroll" id="reroll">↻ Others</button>
       </div>
-      <p class="next-up">Takes a few minutes. The editors read every entry before it goes on the site.</p>
+      <p class="next-up">Still unsure? It only takes a few minutes. The editors read every contribution before anything goes on the site.</p>
     </section>
 
     <!-- After a "Try these…" pick only; not one of the steps along the top -->
     <section class="slide" data-step="about" data-pick-route hidden>
       <h1 tabindex="-1">You’ve picked a directory listing</h1>
-      <p class="sub">The Melbourne directories were like a phone book before phones.</p>
+      <p class="sub">The Melbourne directories were like a phone book before widespread phones.</p>
       <p class="about-l">The full listing in the book is:</p>
       <p class="listing-big"><span class="mono" id="aboutListing"></span><small id="aboutMeta"></small></p>
       <ul class="about-notes">
@@ -338,7 +339,7 @@ sitemap: false
     </div>
   </form>
 
-  <footer class="foot"><a href="./">Carlton Common Ground</a></footer>
+  <footer class="foot">Go to the main site: <a href="./">Carlton Common Ground</a></footer>
 
 <script>
   // Every entry on the site, to stop a second entry with the same name
@@ -357,7 +358,7 @@ sitemap: false
   const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
   let kind = '';
-  // "I'm not sure…": the record picked from "Try these…" (below), or null
+  // "Show me a name…": the record picked from "Try these…" (below), or null
   let pick = null;
 
   // The words on each slide, by type. {n} is the name given on slide two.
@@ -575,7 +576,7 @@ sitemap: false
       $('aboutListing').textContent = rec.listing;
       $('aboutMeta').textContent = `${rec.street}, ${rec.year} directory, p. ${rec.pages}`;
     }
-    if (rec) { $('refListing').textContent = `“${rec.listing}”`; $('refMeta').textContent = `${rec.street}, ${rec.year}`; }
+    if (rec) { $('refListing').textContent = rec.listing; $('refMeta').textContent = $('aboutMeta').textContent; }
     // One word per question. Before a type is picked, show a person's.
     // Who/What is one crumb (the type and the name); it says Who or What once a type is picked
     const label = (l) => (l === 'who' ? (!kind ? 'Who/What' : kind === 'person' ? 'Who' : 'What') : l);
@@ -668,7 +669,18 @@ sitemap: false
     }
     const p = await problem(step);
     showProblem(p);
-    if (!p) show(steps[current + 1]);
+    if (!p) {
+      // From the explainer, the listing box glides up to the top, where it stays
+      const from = step === 'about' ? document.querySelector('[data-step="about"] .listing-big').getBoundingClientRect() : null;
+      show(steps[current + 1]);
+      if (from) glide(from, $('refCard').querySelector('.listing-big'));
+    }
+  }
+  function glide(from, el) {
+    if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = el.getBoundingClientRect();
+    el.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }],
+      { duration: 450, easing: 'cubic-bezier(.2, .7, .2, 1)' });
   }
   document.querySelectorAll('.kind').forEach((b) => b.addEventListener('click', () => {
     kind = b.dataset.kind;
@@ -676,7 +688,7 @@ sitemap: false
     save();
     show(route()[1]);
   }));
-  /* ---------- "I'm not sure…": four listings from the directories ---------- */
+  /* ---------- "Show me a name…": four listings from the directories ---------- */
   // Two people and two businesses with no entry and no links (a numeric
   // entityID: the team hasn't linked them across years or to the electoral
   // rolls), whose listing is simple and has a shortened word or two to write
