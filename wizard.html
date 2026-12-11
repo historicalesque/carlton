@@ -123,6 +123,15 @@ sitemap: false
     .cta .fine { margin-left: 0; }
     .out { display: inline-block; border: 1px solid var(--moss); color: var(--moss-deep); border-radius: 10px; padding: 11px 18px; text-decoration: none; font-size: 16px; }
     .out:hover { background: var(--paper-deep); }
+    .fl .lbl { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--moss); margin: 0 0 5px 4px; visibility: hidden; }
+    .fl:has(input:not(:placeholder-shown)) .lbl { visibility: visible; }
+    .stack .fl + .fl { margin-top: -6px; }
+    .try-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .reroll { font: inherit; font-size: 15px; background: none; border: 1px solid var(--sage-dark); border-radius: 999px; padding: 5px 14px; color: var(--moss-deep); cursor: pointer; }
+    .reroll:hover { border-color: var(--moss); background: var(--paper-deep); }
+    .ref { max-width: 620px; margin: 14px auto 0; padding: 0 22px; font-size: 14px; color: var(--ink-faint); text-align: center; }
+    .ref .mono { color: var(--ink); font-size: 14px; }
+    .ref small { display: block; font-size: 13px; }
     .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 34px 12px; background: #fff; color: var(--ink);
       border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -142,6 +151,7 @@ sitemap: false
 <body>
   <ol class="steps" id="steps" aria-hidden="true"></ol>
   <p class="sr" id="stepOf" aria-live="polite"></p>
+  <p class="ref" id="refCard" hidden>Working on <span class="mono" id="refListing"></span> <small id="refMeta"></small></p>
 
   <form id="wizard" novalidate autocomplete="off">
     <section class="slide" data-step="kind" data-label="who">
@@ -155,7 +165,7 @@ sitemap: false
       </div>
       <button type="button" class="unsure" id="unsureBtn" aria-expanded="false" aria-controls="tryBox">I’m not sure…</button>
       <div id="tryBox" hidden>
-        <h2 class="try">Try these…</h2>
+        <div class="try-head"><h2 class="try">Try these…</h2><button type="button" class="reroll" id="reroll">↻ Others</button></div>
         <div class="tries" id="tries"></div>
       </div>
     </section>
@@ -166,11 +176,12 @@ sitemap: false
         <p>Write it out in full, first name first:</p>
         <p class="mono">16 Walker, M., ice cream <b>fctry</b></p>
         <p>→ M. Walker, Ice cream <b>factory</b></p>
+        <p class="mono">4 Smith, <b>Wm.</b>, <b>btchr</b></p>
+        <p>→ <b>William</b> Smith, <b>Butcher</b></p>
       </div>
-      <label class="sr" for="name">Name</label>
       <div class="stack">
-        <input type="text" id="name">
-        <div id="jobBox"><label class="sr" for="job" data-t="jobLabel"></label><input type="text" id="job"></div>
+        <div class="fl"><label class="lbl" for="name">Name</label><input type="text" id="name"></div>
+        <div class="fl" id="jobBox"><label class="lbl" for="job" data-t="jobLabel"></label><input type="text" id="job"></div>
       </div>
       <p class="problem" id="nameProblem" role="alert" hidden></p>
     </section>
@@ -178,15 +189,14 @@ sitemap: false
     <section class="slide" data-step="life" data-label="Where" data-kinds="person org place" hidden>
       <h1 tabindex="-1" data-t="lifeQ"></h1>
       <p class="sub" data-pick-only hidden>Does this look right?</p>
-      <label class="sr" for="address">Address in Carlton</label>
-      <input type="text" id="address">
+      <div class="fl"><label class="lbl" for="address">Address</label><input type="text" id="address"></div>
     </section>
 
     <section class="slide" data-step="years" data-label="When" data-kinds="person org place" hidden>
       <h1 tabindex="-1" data-t="yearsQ"></h1>
       <div class="pair">
-        <div><label class="sr" for="born" data-t="fromLabel"></label><input type="text" id="born" inputmode="numeric"></div>
-        <div><label class="sr" for="died" data-t="toLabel"></label><input type="text" id="died" inputmode="numeric"></div>
+        <div class="fl"><label class="lbl" for="born" data-t="fromLabel"></label><input type="text" id="born" inputmode="numeric"></div>
+        <div class="fl"><label class="lbl" for="died" data-t="toLabel"></label><input type="text" id="died" inputmode="numeric"></div>
       </div>
       <div class="cta" data-pick-only hidden>
         <a class="out" id="troveSearch" target="_blank" rel="noopener">Search Trove ↗</a>
@@ -282,14 +292,33 @@ sitemap: false
   const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
   let kind = '';
-  // "I'm not sure…": single-year directory listings with no entry and no links
-  // (numeric entityIDs). Mockup: four fixed picks; the real page would choose
-  // from the directory files.
+  // "I'm not sure…": directory listings with no entry and no links (numeric
+  // entityIDs), each a person or business with a shortened word or two.
+  // Mockup: a fixed pool, four shown at a time (two people, two businesses);
+  // the real page would draw them from the directory files.
   const SUGGEST = [
-    { id: 240820, year: 1885, pages: '101', listing: '17 Hayes, Henry, hairdrsr', street: 'Madeline Street', kind: 'person', name: 'Hayes, Henry', job: 'hairdrsr', address: '17 Madeline Street' },
-    { id: 5269, year: 1920, pages: '202', listing: '135 Rogers, Geo., toy mfr', street: 'Bouverie Street', kind: 'person', name: 'Rogers, Geo.', job: 'toy mfr', address: '135 Bouverie Street' },
-    { id: 7014, year: 1925, pages: '242', listing: '195 Barton & Munro Pty Ltd, fncy lthr gds', street: 'Queensberry Street', kind: 'org', name: 'Barton & Munro Pty Ltd', job: 'fncy lthr gds', address: '195 Queensberry Street' },
-    { id: 11185, year: 1935, pages: '196', listing: '121 Saxon Tweeds Co, tweed mnfrs', street: 'Leicester Street', kind: 'org', name: 'Saxon Tweeds Co', job: 'tweed mnfrs', address: '121 Leicester Street' }
+    {"id": 240820, "year": 1885, "pages": "101", "listing": "17 Hayes, Henry, hairdrsr", "street": "Madeline Street", "kind": "person", "name": "Hayes, Henry", "job": "hairdrsr", "address": "17 Madeline Street"},
+    {"id": 5269, "year": 1920, "pages": "202", "listing": "135 Rogers, Geo., toy mfr", "street": "Bouverie Street", "kind": "person", "name": "Rogers, Geo.", "job": "toy mfr", "address": "135 Bouverie Street"},
+    {"id": 241375, "year": 1920, "pages": "213", "listing": "154 Barnett, James, frtr", "street": "Pelham Street", "kind": "person", "name": "Barnett, James", "job": "frtr", "address": "154 Pelham Street"},
+    {"id": 19300, "year": 1940, "pages": "223", "listing": "573 Imbesi, J., dncng shoes mnfr", "street": "Swanston Street", "kind": "person", "name": "Imbesi, J.", "job": "dncng shoes mnfr", "address": "573 Swanston Street"},
+    {"id": 6001, "year": 1925, "pages": "230", "listing": "77 Canny, E., gen str", "street": "Barry Street", "kind": "person", "name": "Canny, E.", "job": "gen str", "address": "77 Barry Street"},
+    {"id": 10846, "year": 1935, "pages": "192", "listing": "193a Goldstein, M., clthg mfr", "street": "Berkley Street", "kind": "person", "name": "Goldstein, M.", "job": "clthg mfr", "address": "193a Berkley Street"},
+    {"id": 39256, "year": 1945, "pages": "221", "listing": "587 Douglas, C., nws agnt", "street": "Swanston Street", "kind": "person", "name": "Douglas, C.", "job": "nws agnt", "address": "587 Swanston Street"},
+    {"id": 224382, "year": 1878, "pages": "76", "listing": "27 Dooley, Mrs, greengrocr", "street": "Queensberry Street", "kind": "person", "name": "Dooley, Mrs", "job": "greengrocr", "address": "27 Queensberry Street"},
+    {"id": 11124, "year": 1935, "pages": "196", "listing": "128 Wade, E. A., mtl spnr", "street": "Leicester Street", "kind": "person", "name": "Wade, E. A.", "job": "mtl spnr", "address": "128 Leicester Street"},
+    {"id": 6427, "year": 1925, "pages": "237", "listing": "210a Hymans, A., furn mfr", "street": "Leicester Street", "kind": "person", "name": "Hymans, A.", "job": "furn mfr", "address": "210a Leicester Street"},
+    {"id": 224383, "year": 1878, "pages": "76", "listing": "29 Longden, Geo., butcher", "street": "Queensberry Street", "kind": "person", "name": "Longden, Geo.", "job": "butcher", "address": "29 Queensberry Street"},
+    {"id": 7014, "year": 1925, "pages": "242", "listing": "195 Barton & Munro Pty Ltd, fncy lthr gds", "street": "Queensberry Street", "kind": "org", "name": "Barton & Munro Pty Ltd", "job": "fncy lthr gds", "address": "195 Queensberry Street"},
+    {"id": 11185, "year": 1935, "pages": "196", "listing": "121 Saxon Tweeds Co, tweed mnfrs", "street": "Leicester Street", "kind": "org", "name": "Saxon Tweeds Co", "job": "tweed mnfrs", "address": "121 Leicester Street"},
+    {"id": 240825, "year": 1885, "pages": "101", "listing": "21 Foster & Cairnes, dressmakers", "street": "Madeline Street", "kind": "org", "name": "Foster & Cairnes", "job": "dressmakers", "address": "21 Madeline Street"},
+    {"id": 15779, "year": 1940, "pages": "216", "listing": "1 Tibaldi Small Gds Prod Co, small gds mfrs", "street": "Carlton Place", "kind": "org", "name": "Tibaldi Small Gds Prod Co", "job": "small gds mfrs", "address": "1 Carlton Place"},
+    {"id": 241905, "year": 1925, "pages": "244", "listing": "52 Sphinx Mftg Co Pty Ltd, elec plate brs gds mnfr", "street": "Sydney Road", "kind": "org", "name": "Sphinx Mftg Co Pty Ltd", "job": "elec plate brs gds mnfr", "address": "52 Sydney Road"},
+    {"id": 1880, "year": 1905, "pages": "190", "listing": "123 Mascotte & Co, American hygienic mushroom growers", "street": "Leicester Street", "kind": "org", "name": "Mascotte & Co", "job": "American hygienic mushroom growers", "address": "123 Leicester Street"},
+    {"id": 193626, "year": 1874, "pages": "106", "listing": "3 Farrar and Co., city cesspool contractors", "street": "Queensberry Street", "kind": "org", "name": "Farrar and Co.", "job": "city cesspool contractors", "address": "3 Queensberry Street"},
+    {"id": 11320, "year": 1935, "pages": "198", "listing": "156 Natnl Mtr Recond Pty Ltd, mtr engnrs", "street": "Pelham Street", "kind": "org", "name": "Natnl Mtr Recond Pty Ltd", "job": "mtr engnrs", "address": "156 Pelham Street"},
+    {"id": 8843, "year": 1930, "pages": "200", "listing": "173a McNeill & Bruce, mfg strs and prntrs", "street": "Queensberry Street", "kind": "org", "name": "McNeill & Bruce", "job": "mfg strs and prntrs", "address": "173a Queensberry Street"},
+    {"id": 8678, "year": 1930, "pages": "197", "listing": "35 Nitrolyte (Vic) Ltd, btry manufacturers", "street": "Leicester Street", "kind": "org", "name": "Nitrolyte (Vic) Ltd", "job": "btry manufacturers", "address": "35 Leicester Street"},
+    {"id": 60107, "year": 1863, "pages": "61", "listing": "42 Benson and Kemp, Argus agents", "street": "Berkley Street", "kind": "org", "name": "Benson and Kemp", "job": "Argus agents", "address": "42 Berkley Street"}
   ];
   let pick = null;
 
@@ -391,9 +420,10 @@ sitemap: false
   function shortName() {
     const full = val('name');
     if (kind !== 'person') return full || SHORT[kind];
-    // "Hayes, Henry" (as the directory has it) → Henry
-    const n = (full.includes(',') ? full.split(',')[1].trim() : full).split(/\s+/)[0];
-    return /^(mr|mrs|miss|ms|dr|rev)\.?$/i.test(n) ? full : (n || SHORT.person);
+    // "Hayes, Henry" (as the directory has it) → Henry; "Hymans, A." → A. Hymans
+    const flipped = full.replace(/^(.*?),\s*(.*)$/, '$2 $1');
+    const n = flipped.split(/\s+/)[0];
+    return /^(mr|mrs|miss|ms|dr|rev)\.?$|^[a-z]\.?$/i.test(n) ? flipped : (n || SHORT.person);
   }
 
   function applyText() {
@@ -469,6 +499,10 @@ sitemap: false
     $('nextBtn').hidden = step === 'kind';
     nextLabel();
     $('bar').classList.toggle('wide', step === 'check');
+    // The listing being worked on stays in view on every slide
+    const rec = SUGGEST[pick];
+    $('refCard').hidden = !rec || step === 'kind' || step === 'done';
+    if (rec) { $('refListing').textContent = `“${rec.listing}”`; $('refMeta').textContent = `${rec.street}, ${rec.year}`; }
     // One word per question. Before a type is picked, show a person's.
     // Who/What is one crumb (the type and the name); it says Who or What once a type is picked
     const label = (l) => (l === 'who' ? (!kind ? 'Who/What' : kind === 'person' ? 'Who' : 'What') : l);
@@ -566,25 +600,35 @@ sitemap: false
     show(route()[1]);
   }));
   // "I'm not sure…" opens four suggestions; picking one fills in Who/What and Where
-  $('tries').replaceChildren(...SUGGEST.map((rec, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'try-card';
-    const l = document.createElement('span'); l.className = 'mono'; l.textContent = rec.listing;
-    const m = document.createElement('small'); m.textContent = `${rec.street} · ${rec.year}`;
-    b.append(l, m);
-    b.addEventListener('click', () => {
-      kind = rec.kind;
-      pick = i;
-      $('name').value = rec.name;
-      $('job').value = rec.job;
-      $('address').value = rec.address;
-      $('born').value = ''; $('died').value = '';
-      save();
-      show(route()[1]);
-    });
-    return b;
-  }));
+  // Two people and two businesses at a time; ↻ draws four others
+  const shuffle = (xs) => xs.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  let shown = [];
+  function roll() {
+    const fresh = (k) => shuffle(SUGGEST.map((rec, i) => i).filter((i) => SUGGEST[i].kind === k && !shown.includes(i))).slice(0, 2);
+    shown = [...fresh('person'), ...fresh('org')];
+    $('tries').replaceChildren(...shown.map((i) => {
+      const rec = SUGGEST[i];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'try-card';
+      const l = document.createElement('span'); l.className = 'mono'; l.textContent = rec.listing;
+      const m = document.createElement('small'); m.textContent = `${rec.street} · ${rec.year}`;
+      b.append(l, m);
+      b.addEventListener('click', () => {
+        kind = rec.kind;
+        pick = i;
+        $('name').value = rec.name;
+        $('job').value = rec.job;
+        $('address').value = rec.address;
+        $('born').value = ''; $('died').value = '';
+        save();
+        show(route()[1]);
+      });
+      return b;
+    }));
+  }
+  roll();
+  $('reroll').addEventListener('click', roll);
   $('unsureBtn').addEventListener('click', () => {
     const open = $('tryBox').hidden;
     $('tryBox').hidden = !open;
