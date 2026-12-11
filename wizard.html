@@ -7,6 +7,8 @@ sitemap: false
   A few one-question slides for writing a new entry: a person, a place,
   a business or a topic. The first slide picks the type; each type then
   skips the slides it doesn't need (a topic has no years or address).
+  "I'm not sure…" offers four directory listings to write up instead; one
+  is prefilled into the slides and cited in the entry.
 
   Standalone (no site menu or footer) and not linked from any page; search
   engines are asked not to list it. It builds the entry with the contribution
@@ -55,6 +57,7 @@ sitemap: false
     h1 { font-family: var(--font-serif); font-weight: normal; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.2; margin-bottom: 26px; }
     h1:focus { outline: none; }
     .sub { color: var(--ink-faint); font-size: 15px; margin: -16px 0 22px; }
+    .sub a { color: var(--moss); }
 
     input[type="text"], textarea {
       width: 100%; font: inherit; font-size: 20px; padding: 14px 16px; background: #fff; color: var(--ink);
@@ -108,6 +111,31 @@ sitemap: false
     .field { display: block; font-size: 17px; margin: 26px 0 10px; }
     .tag { white-space: nowrap; display: inline-block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); border: 1px solid var(--paper-line); padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
     .field + input + .fine, .problem + .fine { margin-left: 0; }
+    .unsure { display: block; margin: 16px auto 0; font: inherit; font-size: 16px; background: none; border: 0; color: var(--moss-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px; }
+    .try { font-family: var(--font-serif); font-weight: normal; font-size: 1.3rem; margin: 22px 0 12px; }
+    .tries { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .try-card { font: inherit; text-align: left; background: #fff; border: 1px dashed var(--sage-dark); border-radius: 10px; padding: 14px; cursor: pointer; }
+    .try-card:hover { border-style: solid; border-color: var(--moss); background: var(--paper-deep); }
+    .try-card small { display: block; color: var(--ink-faint); font-size: 13px; margin-top: 6px; }
+    .mono { font-family: 'Courier Prime', monospace; font-size: 15px; }
+    .eg .mono { margin-top: 4px; }
+    .eg { color: var(--ink-faint); font-size: 15px; margin: -14px 0 18px; line-height: 1.5; }
+    .eg b { font-weight: 700; color: var(--ink); }
+    .cta { margin-top: 22px; }
+    .cta .fine { margin-left: 0; }
+    .out { display: inline-block; border: 1px solid var(--moss); color: var(--moss-deep); border-radius: 10px; padding: 11px 18px; text-decoration: none; font-size: 16px; }
+    .out:hover { background: var(--paper-deep); }
+    .fl .lbl { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--moss); margin: 0 0 5px 4px; visibility: hidden; }
+    .fl:has(input:not(:placeholder-shown)) .lbl { visibility: visible; }
+    .stack .fl + .fl { margin-top: -6px; }
+    .try-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .reroll { font: inherit; font-size: 15px; background: none; border: 1px solid var(--sage-dark); border-radius: 999px; padding: 5px 14px; color: var(--moss-deep); cursor: pointer; }
+    .reroll:disabled { opacity: .5; cursor: default; }
+    .tries { min-height: 40px; color: var(--ink-faint); }
+    .reroll:hover { border-color: var(--moss); background: var(--paper-deep); }
+    .ref { max-width: 620px; margin: 14px auto 0; padding: 0 22px; font-size: 14px; color: var(--ink-faint); text-align: center; }
+    .ref .mono { color: var(--ink); font-size: 14px; }
+    .ref small { display: block; font-size: 13px; }
     .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 34px 12px; background: #fff; color: var(--ink);
       border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -127,6 +155,7 @@ sitemap: false
 <body>
   <ol class="steps" id="steps" aria-hidden="true"></ol>
   <p class="sr" id="stepOf" aria-live="polite"></p>
+  <p class="ref" id="refCard" hidden>Working on <span class="mono" id="refListing"></span> <small id="refMeta"></small></p>
 
   <form id="wizard" novalidate autocomplete="off">
     <section class="slide" data-step="kind" data-label="who">
@@ -138,29 +167,44 @@ sitemap: false
         <button type="button" class="kind" data-kind="org" aria-pressed="false">Business</button>
         <button type="button" class="kind" data-kind="topic" aria-pressed="false">Topic</button>
       </div>
+      <button type="button" class="unsure" id="unsureBtn" aria-expanded="false" aria-controls="tryBox">I’m not sure…</button>
+      <div id="tryBox" hidden>
+        <div class="try-head"><h2 class="try">Try these…</h2><button type="button" class="reroll" id="reroll">↻ Others</button></div>
+        <div class="tries" id="tries"></div>
+      </div>
     </section>
 
     <section class="slide" data-step="name" data-label="who" hidden>
       <h1 tabindex="-1" data-t="nameQ"></h1>
-      <label class="sr" for="name">Name</label>
+      <div class="eg" data-pick-only hidden>
+        <p>Write it out in full, first name first:</p>
+        <p class="mono">16 Walker, M., ice cream <b>fctry</b></p>
+        <p>→ M. Walker, Ice cream <b>factory</b></p>
+        <p class="mono">4 Smith, <b>Wm.</b>, <b>btchr</b></p>
+        <p>→ <b>William</b> Smith, <b>Butcher</b></p>
+      </div>
       <div class="stack">
-        <input type="text" id="name">
-        <div id="jobBox"><label class="sr" for="job" data-t="jobLabel"></label><input type="text" id="job"></div>
+        <div class="fl"><label class="lbl" for="name">Name</label><input type="text" id="name"></div>
+        <div class="fl" id="jobBox"><label class="lbl" for="job" data-t="jobLabel"></label><input type="text" id="job"></div>
       </div>
       <p class="problem" id="nameProblem" role="alert" hidden></p>
     </section>
 
     <section class="slide" data-step="life" data-label="Where" data-kinds="person org place" hidden>
       <h1 tabindex="-1" data-t="lifeQ"></h1>
-      <label class="sr" for="address">Address in Carlton</label>
-      <input type="text" id="address">
+      <p class="sub" data-pick-only hidden>Does this look right?</p>
+      <div class="fl"><label class="lbl" for="address">Address</label><input type="text" id="address"></div>
     </section>
 
     <section class="slide" data-step="years" data-label="When" data-kinds="person org place" hidden>
       <h1 tabindex="-1" data-t="yearsQ"></h1>
       <div class="pair">
-        <div><label class="sr" for="born" data-t="fromLabel"></label><input type="text" id="born" inputmode="numeric"></div>
-        <div><label class="sr" for="died" data-t="toLabel"></label><input type="text" id="died" inputmode="numeric"></div>
+        <div class="fl"><label class="lbl" for="born" data-t="fromLabel"></label><input type="text" id="born" inputmode="numeric"></div>
+        <div class="fl"><label class="lbl" for="died" data-t="toLabel"></label><input type="text" id="died" inputmode="numeric"></div>
+      </div>
+      <div class="cta" data-pick-only hidden>
+        <a class="out" id="troveSearch" target="_blank" rel="noopener">Search Trove ↗</a>
+        <p class="fine" data-t="troveHint"></p>
       </div>
     </section>
 
@@ -176,11 +220,12 @@ sitemap: false
         <div id="otherBox" hidden><label class="sr" for="other">Other source</label><input type="text" id="other" placeholder="Link, or where you found it"></div>
       </div>
       <p class="problem" id="howProblem" role="alert" hidden></p>
-      <p class="more">More than one source? <a href="form?from=wizard" id="toForm">Try our advanced contribution form.</a></p>
+      <p class="more" id="moreLine">More than one source? <a href="form?from=wizard" id="toForm">Try our advanced contribution form.</a></p>
     </section>
 
     <section class="slide" data-step="story" data-label="Why" hidden>
       <h1 tabindex="-1" data-t="storyQ"></h1>
+      <p class="sub" data-pick-only hidden>Found more on <a id="troveMore" target="_blank" rel="noopener">Trove</a>? Share it here.</p>
       <label class="sr" for="story">The story</label>
       <textarea id="story" rows="8" placeholder="A few sentences is plenty."></textarea>
       <p class="problem" id="storyProblem" role="alert" hidden></p>
@@ -214,6 +259,7 @@ sitemap: false
 
     <section class="slide wide" data-step="check" data-label="Check" hidden>
       <h1 tabindex="-1">Look right?</h1>
+      <p class="sub">If the editors approve it, it could look like this on the site.</p>
       <div id="pvEntry"></div>
       <p class="problem" id="sendProblem" role="alert" hidden></p>
     </section>
@@ -250,6 +296,8 @@ sitemap: false
   const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
   let kind = '';
+  // "I'm not sure…": the record picked from "Try these…" (below), or null
+  let pick = null;
 
   // The words on each slide, by type. {n} is the name given on slide two.
   const TEXT = {
@@ -257,7 +305,7 @@ sitemap: false
       nameQ: 'Who are you adding?', namePh: 'Full name, e.g. Ellen Hogan',
       yearsQ: 'When did {n} live?', fromLabel: 'Born', fromPh: 'Born (optional)', toLabel: 'Died', toPh: 'Died (optional)',
       lifeQ: 'Where did {n} live?', addressPh: 'Address (optional)', jobLabel: 'Occupation', jobPh: 'Occupation (optional)',
-      storyQ: 'Why? Tell us the story.'
+      storyQ: 'Why? Tell us the story.', troveHint: 'Look for a birth or death notice. Leaving it blank is fine.'
     },
     place: {
       nameQ: 'Which place?', namePh: 'Name, e.g. Trades Hall',
@@ -268,7 +316,7 @@ sitemap: false
     org: {
       nameQ: 'What was it called?', namePh: 'Name, e.g. Carlton Brewery',
       yearsQ: 'When was it open?', fromLabel: 'Opened', fromPh: 'Opened (optional)', toLabel: 'Closed', toPh: 'Closed (optional)',
-      lifeQ: 'Where was it?', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
+      lifeQ: 'Where was it?', troveHint: 'Look for when it opened or closed. Leaving it blank is fine.', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
       storyQ: 'Why? Tell us the story.'
     },
     topic: {
@@ -297,6 +345,13 @@ sitemap: false
 
   const named = () => $('creditNamed').checked && !!val('author');
 
+  function directorySource(rec) {
+    return {
+      text: `Sands & McDougall Directory, ${rec.year}, p. ${rec.pages}: ${rec.listing}`,
+      href: new URL(`civic?id=Sands-McDougall-Directory-${rec.year}`, document.baseURI).href
+    };
+  }
+
   function collect() {
     const name = val('name').replace(/\s+/g, ' ');
     const parts = name.split(' ');
@@ -308,7 +363,9 @@ sitemap: false
       authors: named() ? [val('author')] : [], kept: false,
       credits: { community: !named(), computerDraft: false, computerAdditions: false },
       dates: dated ? { from: val('born'), to: val('died'), approximate: false } : {},
-      otherNames: [], legalStatuses: [], chronology: [], relations: [], recordSources: [],
+      otherNames: [], legalStatuses: [], chronology: [], relations: [],
+      // A suggestion cites its directory listing, as the contribution form does
+      recordSources: pick ? [directorySource(pick)] : [],
       places: dated && val('address') ? [{ address: val('address') }] : [],
       occupations: dated && val('job') ? [{ term: val('job') }] : [],
       sources: sourcesOf(),
@@ -321,7 +378,7 @@ sitemap: false
   /* Kept on this device until Finish */
   const isBox = (f) => $(f).type === 'checkbox' || $(f).type === 'radio';
   function save() {
-    const d = { kind };
+    const d = { kind, pick };
     FIELDS.forEach((f) => { d[f] = isBox(f) ? $(f).checked : $(f).value; });
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* private mode */ }
   }
@@ -332,6 +389,7 @@ sitemap: false
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || '{}');
     if (TEXT[d.kind]) kind = d.kind;
+    if (d.pick && d.pick.listing) pick = d.pick;
     FIELDS.forEach((f) => { if (f in d) { if (isBox(f)) $(f).checked = !!d[f]; else $(f).value = d[f]; } });
   } catch (e) { /* ignore */ }
 
@@ -339,8 +397,10 @@ sitemap: false
   function shortName() {
     const full = val('name');
     if (kind !== 'person') return full || SHORT[kind];
-    const n = full.split(/\s+/)[0];
-    return /^(mr|mrs|miss|ms|dr|rev)\.?$/i.test(n) ? full : (n || SHORT.person);
+    // "Hayes, Henry" (as the directory has it) → Henry; "Hymans, A." → A. Hymans
+    const flipped = full.replace(/^(.*?),\s*(.*)$/, '$2 $1');
+    const n = flipped.split(/\s+/)[0];
+    return /^(mr|mrs|miss|ms|dr|rev)\.?$|^[a-z]\.?$/i.test(n) ? flipped : (n || SHORT.person);
   }
 
   function applyText() {
@@ -353,6 +413,9 @@ sitemap: false
     $('address').placeholder = t.addressPh || '';
     $('job').placeholder = t.jobPh || '';
     $('jobBox').hidden = !t.jobPh;
+    document.querySelectorAll('[data-pick-only]').forEach((el) => { el.hidden = pick === null; });
+    $('moreLine').hidden = pick !== null;
+    $('troveMore').href = $('troveSearch').href = `https://trove.nla.gov.au/search/category/newspapers?keyword=${encodeURIComponent(`"${val('name').replace(/^(.*?),\s*(.*)$/, '$2 $1')}" Carlton`)}`;
     $('troveBox').hidden = !$('srcTrove').checked;
     $('authorBox').hidden = !$('creditNamed').checked;
     $('creditAs').textContent = $('creditNamed').checked ? 'to me by the name above' : 'as “Community Contribution”';
@@ -413,12 +476,16 @@ sitemap: false
     $('nextBtn').hidden = step === 'kind';
     nextLabel();
     $('bar').classList.toggle('wide', step === 'check');
+    // The listing being worked on stays in view on every slide
+    const rec = pick;
+    $('refCard').hidden = !rec || step === 'kind' || step === 'done';
+    if (rec) { $('refListing').textContent = `“${rec.listing}”`; $('refMeta').textContent = `${rec.street}, ${rec.year}`; }
     // One word per question. Before a type is picked, show a person's.
     // Who/What is one crumb (the type and the name); it says Who or What once a type is picked
     const label = (l) => (l === 'who' ? (!kind ? 'Who/What' : kind === 'person' ? 'Who' : 'What') : l);
     // Every crumb shows for every type, so the row keeps its length; ones a type skips are struck through
     const asked = [...new Set(slides.map((sl) => sl.dataset.label).filter(Boolean))];
-    const used = new Set(steps.map((sl) => sl.dataset.label));
+    const used = new Set((kind ? steps : slides).map((sl) => sl.dataset.label));
     const at = asked.indexOf(slide.dataset.label);
     $('steps').replaceChildren(...asked.map((l, n) => {
       const li = document.createElement('li');
@@ -473,7 +540,8 @@ sitemap: false
           formVersion: 3, xml, targetId: '', website: $('website').value,
           // Goes to the private submissions sheet only, never into the entry
           contact: val('contact'),
-          records: [],
+          // Links the listing to the entry once it's accepted
+          records: pick ? [pick.id] : [],
           newEntry: true
         })
       });
@@ -493,7 +561,7 @@ sitemap: false
   async function next() {
     const steps = route();
     const step = steps[current].dataset.step;
-    if (step === 'done') { kind = ''; return show(steps[0]); }
+    if (step === 'done') { kind = ''; pick = null; return show(steps[0]); }
     if (step === 'check') {
       const ok = await send();
       if (ok) { clear(); show(steps[current + 1]); }
@@ -505,9 +573,105 @@ sitemap: false
   }
   document.querySelectorAll('.kind').forEach((b) => b.addEventListener('click', () => {
     kind = b.dataset.kind;
+    pick = null;
     save();
     show(route()[1]);
   }));
+  /* ---------- "I'm not sure…": four listings from the directories ---------- */
+  // Two people and two businesses with no entry and no links (a numeric
+  // entityID: the team hasn't linked them across years or to the electoral
+  // rolls), whose listing is simple and has a shortened word or two to write
+  // out, e.g. "17 Hayes, Henry, hairdrsr". ↻ draws four others.
+  const SHORTENED = /\b(?![a-z]*(?:er|ers|or|ors|ist|ists|ant|ants|ing|ess|man|men)\b)[a-z]*[bcdfghjklmnpqrstvwxz]{3,}[a-z]*\b|\b[a-z]+\.(?=$|\s)|\bmfrs?\b/;
+  const hasEntry = (word) => (window.ENTRY_FILES || []).some((f) => f.toLowerCase().split('-').includes(word.toLowerCase()));
+  function suggestionOf(r) {
+    if (typeof r.entityID !== 'number' || !r.pages || !r.street) return null;
+    const m = String(r.listing || '').match(/^(\d+[a-z]?)\s+(.*)$/);
+    if (!m || /[—()]/.test(m[2])) return null;
+    const parts = m[2].split(',').map((p) => p.trim());
+    const base = { id: r.entityID, year: r.year, pages: r.pages, listing: r.listing, street: r.street, kind: r.kind, address: `${m[1]} ${r.street}` };
+    if (r.kind === 'person' && parts.length === 3 && /^[A-Z][a-z]+$/.test(parts[0])
+        && /^(Mrs |Miss )?[A-Z][a-z]*\.?( [A-Z]\.)?$/.test(parts[1]) && SHORTENED.test(parts[2]) && !hasEntry(parts[0])) {
+      return { ...base, name: `${parts[0]}, ${parts[1]}`, job: parts[2] };
+    }
+    if (r.kind === 'org' && parts.length === 2 && SHORTENED.test(parts[1]) && !hasEntry(parts[0].split(/\s+/)[0])) {
+      return { ...base, name: parts[0], job: parts[1] };
+    }
+    return null;
+  }
+
+  const shuffle = (xs) => xs.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  const pool = [];
+  const seen = new Set();
+  let yearsLeft = null;
+  let loadedYears = 0;
+  // Businesses like this are mostly in the 20th-century directories, so the
+  // first year drawn is one of those; later draws can be any year
+  async function topUp() {
+    if (!yearsLeft) {
+      const years = (await CGData.files({ source: 'Directory' })).map((f) => f.year).filter((y) => y >= 1872);
+      const later = shuffle(years.filter((y) => y >= 1915));
+      yearsLeft = [later[0], ...shuffle(years.filter((y) => y !== later[0]))];
+    }
+    const need = (k) => pool.filter((s) => s.kind === k && !seen.has(s.id)).length < 2;
+    // A new year on each of the first few draws, for variety; then only when running short
+    let loads = 0;
+    const wantNew = loadedYears < 4;
+    while (yearsLeft.length && loads < 4 && ((wantNew && loads === 0) || need('person') || need('org'))) {
+      loadedYears++;
+      const year = yearsLeft.shift();
+      loads++;
+      const records = await CGData.load({ source: 'Directory', years: [year] });
+      records.map(suggestionOf).filter(Boolean).forEach((s) => pool.push(s));
+    }
+  }
+  async function roll() {
+    $('reroll').disabled = true;
+    if (!$('tries').children.length) $('tries').textContent = 'Finding some…';
+    try { await topUp(); } catch (e) { /* show whatever we have */ }
+    const fresh = (k) => {
+      let left = pool.filter((s) => s.kind === k && !seen.has(s.id));
+      // Everything has been shown: start again
+      if (left.length < 2) { pool.filter((s) => s.kind === k).forEach((s) => seen.delete(s.id)); left = pool.filter((s) => s.kind === k); }
+      // Two different years where we can
+      const [first, ...rest] = shuffle(left);
+      if (!first) return [];
+      const second = rest.find((s) => s.year !== first.year) || rest[0];
+      return second ? [first, second] : [first];
+    };
+    const four = [...fresh('person'), ...fresh('org')];
+    four.forEach((s) => seen.add(s.id));
+    $('reroll').disabled = false;
+    if (!four.length) { $('tries').textContent = 'Sorry, the directories didn’t load. Try again in a moment.'; return; }
+    $('tries').replaceChildren(...four.map((rec) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'try-card';
+      const l = document.createElement('span'); l.className = 'mono'; l.textContent = rec.listing;
+      const m = document.createElement('small'); m.textContent = `${rec.street} · ${rec.year}`;
+      b.append(l, m);
+      b.addEventListener('click', () => {
+        kind = rec.kind;
+        pick = rec;
+        $('name').value = rec.name;
+        $('job').value = rec.job;
+        $('address').value = rec.address;
+        $('born').value = ''; $('died').value = '';
+        save();
+        show(route()[1]);
+      });
+      return b;
+    }));
+  }
+  $('reroll').addEventListener('click', roll);
+  $('unsureBtn').addEventListener('click', () => {
+    const open = $('tryBox').hidden;
+    $('tryBox').hidden = !open;
+    if (open && !$('tries').children.length) roll();
+    $('unsureBtn').setAttribute('aria-expanded', String(open));
+    if (open) $('tryBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
   $('nextBtn').addEventListener('click', next);
   $('backBtn').addEventListener('click', () => { showProblem(null); show(route()[current - 1]); });
   form.addEventListener('keydown', (e) => {
