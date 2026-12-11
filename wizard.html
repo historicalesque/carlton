@@ -108,6 +108,20 @@ sitemap: false
     .field { display: block; font-size: 17px; margin: 26px 0 10px; }
     .tag { white-space: nowrap; display: inline-block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); border: 1px solid var(--paper-line); padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
     .field + input + .fine, .problem + .fine { margin-left: 0; }
+    .unsure { display: block; margin: 16px auto 0; font: inherit; font-size: 16px; background: none; border: 0; color: var(--moss-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px; }
+    .try { font-family: var(--font-serif); font-weight: normal; font-size: 1.3rem; margin: 22px 0 12px; }
+    .tries { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .try-card { font: inherit; text-align: left; background: #fff; border: 1px dashed var(--sage-dark); border-radius: 10px; padding: 14px; cursor: pointer; }
+    .try-card:hover { border-style: solid; border-color: var(--moss); background: var(--paper-deep); }
+    .try-card small { display: block; color: var(--ink-faint); font-size: 13px; margin-top: 6px; }
+    .mono { font-family: 'Courier Prime', monospace; font-size: 15px; }
+    .eg .mono { margin-top: 4px; }
+    .eg { color: var(--ink-faint); font-size: 15px; margin: -14px 0 18px; line-height: 1.5; }
+    .eg b { font-weight: 700; color: var(--ink); }
+    .cta { margin-top: 22px; }
+    .cta .fine { margin-left: 0; }
+    .out { display: inline-block; border: 1px solid var(--moss); color: var(--moss-deep); border-radius: 10px; padding: 11px 18px; text-decoration: none; font-size: 16px; }
+    .out:hover { background: var(--paper-deep); }
     .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 34px 12px; background: #fff; color: var(--ink);
       border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
@@ -138,10 +152,20 @@ sitemap: false
         <button type="button" class="kind" data-kind="org" aria-pressed="false">Business</button>
         <button type="button" class="kind" data-kind="topic" aria-pressed="false">Topic</button>
       </div>
+      <button type="button" class="unsure" id="unsureBtn" aria-expanded="false" aria-controls="tryBox">I’m not sure…</button>
+      <div id="tryBox" hidden>
+        <h2 class="try">Try these…</h2>
+        <div class="tries" id="tries"></div>
+      </div>
     </section>
 
     <section class="slide" data-step="name" data-label="who" hidden>
       <h1 tabindex="-1" data-t="nameQ"></h1>
+      <div class="eg" data-pick-only hidden>
+        <p>Write it out in full, first name first:</p>
+        <p class="mono">16 Walker, M., ice cream <b>fctry</b></p>
+        <p>→ M. Walker, Ice cream <b>factory</b></p>
+      </div>
       <label class="sr" for="name">Name</label>
       <div class="stack">
         <input type="text" id="name">
@@ -152,6 +176,7 @@ sitemap: false
 
     <section class="slide" data-step="life" data-label="Where" data-kinds="person org place" hidden>
       <h1 tabindex="-1" data-t="lifeQ"></h1>
+      <p class="sub" data-pick-only hidden>Does this look right?</p>
       <label class="sr" for="address">Address in Carlton</label>
       <input type="text" id="address">
     </section>
@@ -161,6 +186,10 @@ sitemap: false
       <div class="pair">
         <div><label class="sr" for="born" data-t="fromLabel"></label><input type="text" id="born" inputmode="numeric"></div>
         <div><label class="sr" for="died" data-t="toLabel"></label><input type="text" id="died" inputmode="numeric"></div>
+      </div>
+      <div class="cta" data-pick-only hidden>
+        <a class="out" id="troveSearch" target="_blank" rel="noopener">Search Trove ↗</a>
+        <p class="fine" data-t="troveHint"></p>
       </div>
     </section>
 
@@ -176,7 +205,7 @@ sitemap: false
         <div id="otherBox" hidden><label class="sr" for="other">Other source</label><input type="text" id="other" placeholder="Link, or where you found it"></div>
       </div>
       <p class="problem" id="howProblem" role="alert" hidden></p>
-      <p class="more">More than one source? <a href="form?from=wizard" id="toForm">Try our advanced contribution form.</a></p>
+      <p class="more" id="moreLine">More than one source? <a href="form?from=wizard" id="toForm">Try our advanced contribution form.</a></p>
     </section>
 
     <section class="slide" data-step="story" data-label="Why" hidden>
@@ -250,6 +279,16 @@ sitemap: false
   const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
   let kind = '';
+  // "I'm not sure…": single-year directory listings with no entry and no links
+  // (numeric entityIDs). Mockup: four fixed picks; the real page would choose
+  // from the directory files.
+  const SUGGEST = [
+    { id: 240820, year: 1885, pages: '101', listing: '17 Hayes, Henry, hairdrsr', street: 'Madeline Street', kind: 'person', name: 'Hayes, Henry', job: 'hairdrsr', address: '17 Madeline Street' },
+    { id: 5269, year: 1920, pages: '202', listing: '135 Rogers, Geo., toy mfr', street: 'Bouverie Street', kind: 'person', name: 'Rogers, Geo.', job: 'toy mfr', address: '135 Bouverie Street' },
+    { id: 7014, year: 1925, pages: '242', listing: '195 Barton & Munro Pty Ltd, fncy lthr gds', street: 'Queensberry Street', kind: 'org', name: 'Barton & Munro Pty Ltd', job: 'fncy lthr gds', address: '195 Queensberry Street' },
+    { id: 11185, year: 1935, pages: '196', listing: '121 Saxon Tweeds Co, tweed mnfrs', street: 'Leicester Street', kind: 'org', name: 'Saxon Tweeds Co', job: 'tweed mnfrs', address: '121 Leicester Street' }
+  ];
+  let pick = null;
 
   // The words on each slide, by type. {n} is the name given on slide two.
   const TEXT = {
@@ -257,7 +296,7 @@ sitemap: false
       nameQ: 'Who are you adding?', namePh: 'Full name, e.g. Ellen Hogan',
       yearsQ: 'When did {n} live?', fromLabel: 'Born', fromPh: 'Born (optional)', toLabel: 'Died', toPh: 'Died (optional)',
       lifeQ: 'Where did {n} live?', addressPh: 'Address (optional)', jobLabel: 'Occupation', jobPh: 'Occupation (optional)',
-      storyQ: 'Why? Tell us the story.'
+      storyQ: 'Why? Tell us the story.', troveHint: 'Look for a birth or death notice. Leaving it blank is fine.'
     },
     place: {
       nameQ: 'Which place?', namePh: 'Name, e.g. Trades Hall',
@@ -268,7 +307,7 @@ sitemap: false
     org: {
       nameQ: 'What was it called?', namePh: 'Name, e.g. Carlton Brewery',
       yearsQ: 'When was it open?', fromLabel: 'Opened', fromPh: 'Opened (optional)', toLabel: 'Closed', toPh: 'Closed (optional)',
-      lifeQ: 'Where was it?', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
+      lifeQ: 'Where was it?', troveHint: 'Look for when it opened or closed. Leaving it blank is fine.', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
       storyQ: 'Why? Tell us the story.'
     },
     topic: {
@@ -297,6 +336,13 @@ sitemap: false
 
   const named = () => $('creditNamed').checked && !!val('author');
 
+  function directorySource(rec) {
+    return {
+      text: `Sands & McDougall Directory, ${rec.year}, p. ${rec.pages}: ${rec.listing}`,
+      href: new URL(`civic?id=Sands-McDougall-Directory-${rec.year}`, document.baseURI).href
+    };
+  }
+
   function collect() {
     const name = val('name').replace(/\s+/g, ' ');
     const parts = name.split(' ');
@@ -308,7 +354,9 @@ sitemap: false
       authors: named() ? [val('author')] : [], kept: false,
       credits: { community: !named(), computerDraft: false, computerAdditions: false },
       dates: dated ? { from: val('born'), to: val('died'), approximate: false } : {},
-      otherNames: [], legalStatuses: [], chronology: [], relations: [], recordSources: [],
+      otherNames: [], legalStatuses: [], chronology: [], relations: [],
+      // A suggestion cites its directory listing, as the contribution form does
+      recordSources: SUGGEST[pick] ? [directorySource(SUGGEST[pick])] : [],
       places: dated && val('address') ? [{ address: val('address') }] : [],
       occupations: dated && val('job') ? [{ term: val('job') }] : [],
       sources: sourcesOf(),
@@ -321,7 +369,7 @@ sitemap: false
   /* Kept on this device until Finish */
   const isBox = (f) => $(f).type === 'checkbox' || $(f).type === 'radio';
   function save() {
-    const d = { kind };
+    const d = { kind, pick };
     FIELDS.forEach((f) => { d[f] = isBox(f) ? $(f).checked : $(f).value; });
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* private mode */ }
   }
@@ -332,6 +380,7 @@ sitemap: false
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || '{}');
     if (TEXT[d.kind]) kind = d.kind;
+    if (SUGGEST[d.pick]) pick = d.pick;
     FIELDS.forEach((f) => { if (f in d) { if (isBox(f)) $(f).checked = !!d[f]; else $(f).value = d[f]; } });
   } catch (e) { /* ignore */ }
 
@@ -339,7 +388,8 @@ sitemap: false
   function shortName() {
     const full = val('name');
     if (kind !== 'person') return full || SHORT[kind];
-    const n = full.split(/\s+/)[0];
+    // "Hayes, Henry" (as the directory has it) → Henry
+    const n = (full.includes(',') ? full.split(',')[1].trim() : full).split(/\s+/)[0];
     return /^(mr|mrs|miss|ms|dr|rev)\.?$/i.test(n) ? full : (n || SHORT.person);
   }
 
@@ -353,6 +403,9 @@ sitemap: false
     $('address').placeholder = t.addressPh || '';
     $('job').placeholder = t.jobPh || '';
     $('jobBox').hidden = !t.jobPh;
+    document.querySelectorAll('[data-pick-only]').forEach((el) => { el.hidden = pick === null; });
+    $('moreLine').hidden = pick !== null;
+    $('troveSearch').href = `https://trove.nla.gov.au/search/category/newspapers?keyword=${encodeURIComponent(`"${val('name').replace(/^(.*?),\s*(.*)$/, '$2 $1')}" Carlton`)}`;
     $('troveBox').hidden = !$('srcTrove').checked;
     $('authorBox').hidden = !$('creditNamed').checked;
     $('creditAs').textContent = $('creditNamed').checked ? 'to me by the name above' : 'as “Community Contribution”';
@@ -418,7 +471,7 @@ sitemap: false
     const label = (l) => (l === 'who' ? (!kind ? 'Who/What' : kind === 'person' ? 'Who' : 'What') : l);
     // Every crumb shows for every type, so the row keeps its length; ones a type skips are struck through
     const asked = [...new Set(slides.map((sl) => sl.dataset.label).filter(Boolean))];
-    const used = new Set(steps.map((sl) => sl.dataset.label));
+    const used = new Set((kind ? steps : slides).map((sl) => sl.dataset.label));
     const at = asked.indexOf(slide.dataset.label);
     $('steps').replaceChildren(...asked.map((l, n) => {
       const li = document.createElement('li');
@@ -473,7 +526,7 @@ sitemap: false
           formVersion: 3, xml, targetId: '', website: $('website').value,
           // Goes to the private submissions sheet only, never into the entry
           contact: val('contact'),
-          records: [],
+          records: SUGGEST[pick] ? [SUGGEST[pick].id] : [],
           newEntry: true
         })
       });
@@ -493,7 +546,7 @@ sitemap: false
   async function next() {
     const steps = route();
     const step = steps[current].dataset.step;
-    if (step === 'done') { kind = ''; return show(steps[0]); }
+    if (step === 'done') { kind = ''; pick = null; return show(steps[0]); }
     if (step === 'check') {
       const ok = await send();
       if (ok) { clear(); show(steps[current + 1]); }
@@ -505,9 +558,37 @@ sitemap: false
   }
   document.querySelectorAll('.kind').forEach((b) => b.addEventListener('click', () => {
     kind = b.dataset.kind;
+    pick = null;
     save();
     show(route()[1]);
   }));
+  // "I'm not sure…" opens four suggestions; picking one fills in Who/What and Where
+  $('tries').replaceChildren(...SUGGEST.map((rec, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'try-card';
+    const l = document.createElement('span'); l.className = 'mono'; l.textContent = rec.listing;
+    const m = document.createElement('small'); m.textContent = `${rec.street} · ${rec.year}`;
+    b.append(l, m);
+    b.addEventListener('click', () => {
+      kind = rec.kind;
+      pick = i;
+      $('name').value = rec.name;
+      $('job').value = rec.job;
+      $('address').value = rec.address;
+      $('born').value = ''; $('died').value = '';
+      save();
+      show(route()[1]);
+    });
+    return b;
+  }));
+  $('unsureBtn').addEventListener('click', () => {
+    const open = $('tryBox').hidden;
+    $('tryBox').hidden = !open;
+    $('unsureBtn').setAttribute('aria-expanded', String(open));
+    if (open) $('tryBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
   $('nextBtn').addEventListener('click', next);
   $('backBtn').addEventListener('click', () => { showProblem(null); show(route()[current - 1]); });
   form.addEventListener('keydown', (e) => {
