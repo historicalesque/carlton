@@ -7,6 +7,8 @@ sitemap: false
   A few one-question slides for writing a new entry: a person, a place,
   a business or a topic. The first slide picks the type; each type then
   skips the slides it doesn't need (a topic has no years or address).
+  "I'm not sure…" offers four directory listings to write up instead; one
+  is prefilled into the slides and cited in the entry.
 
   Standalone (no site menu or footer) and not linked from any page; search
   engines are asked not to list it. It builds the entry with the contribution
@@ -128,6 +130,8 @@ sitemap: false
     .stack .fl + .fl { margin-top: -6px; }
     .try-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
     .reroll { font: inherit; font-size: 15px; background: none; border: 1px solid var(--sage-dark); border-radius: 999px; padding: 5px 14px; color: var(--moss-deep); cursor: pointer; }
+    .reroll:disabled { opacity: .5; cursor: default; }
+    .tries { min-height: 40px; color: var(--ink-faint); }
     .reroll:hover { border-color: var(--moss); background: var(--paper-deep); }
     .ref { max-width: 620px; margin: 14px auto 0; padding: 0 22px; font-size: 14px; color: var(--ink-faint); text-align: center; }
     .ref .mono { color: var(--ink); font-size: 14px; }
@@ -292,34 +296,7 @@ sitemap: false
   const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
   let kind = '';
-  // "I'm not sure…": directory listings with no entry and no links (numeric
-  // entityIDs), each a person or business with a shortened word or two.
-  // Mockup: a fixed pool, four shown at a time (two people, two businesses);
-  // the real page would draw them from the directory files.
-  const SUGGEST = [
-    {"id": 240820, "year": 1885, "pages": "101", "listing": "17 Hayes, Henry, hairdrsr", "street": "Madeline Street", "kind": "person", "name": "Hayes, Henry", "job": "hairdrsr", "address": "17 Madeline Street"},
-    {"id": 5269, "year": 1920, "pages": "202", "listing": "135 Rogers, Geo., toy mfr", "street": "Bouverie Street", "kind": "person", "name": "Rogers, Geo.", "job": "toy mfr", "address": "135 Bouverie Street"},
-    {"id": 241375, "year": 1920, "pages": "213", "listing": "154 Barnett, James, frtr", "street": "Pelham Street", "kind": "person", "name": "Barnett, James", "job": "frtr", "address": "154 Pelham Street"},
-    {"id": 19300, "year": 1940, "pages": "223", "listing": "573 Imbesi, J., dncng shoes mnfr", "street": "Swanston Street", "kind": "person", "name": "Imbesi, J.", "job": "dncng shoes mnfr", "address": "573 Swanston Street"},
-    {"id": 6001, "year": 1925, "pages": "230", "listing": "77 Canny, E., gen str", "street": "Barry Street", "kind": "person", "name": "Canny, E.", "job": "gen str", "address": "77 Barry Street"},
-    {"id": 10846, "year": 1935, "pages": "192", "listing": "193a Goldstein, M., clthg mfr", "street": "Berkley Street", "kind": "person", "name": "Goldstein, M.", "job": "clthg mfr", "address": "193a Berkley Street"},
-    {"id": 39256, "year": 1945, "pages": "221", "listing": "587 Douglas, C., nws agnt", "street": "Swanston Street", "kind": "person", "name": "Douglas, C.", "job": "nws agnt", "address": "587 Swanston Street"},
-    {"id": 224382, "year": 1878, "pages": "76", "listing": "27 Dooley, Mrs, greengrocr", "street": "Queensberry Street", "kind": "person", "name": "Dooley, Mrs", "job": "greengrocr", "address": "27 Queensberry Street"},
-    {"id": 11124, "year": 1935, "pages": "196", "listing": "128 Wade, E. A., mtl spnr", "street": "Leicester Street", "kind": "person", "name": "Wade, E. A.", "job": "mtl spnr", "address": "128 Leicester Street"},
-    {"id": 6427, "year": 1925, "pages": "237", "listing": "210a Hymans, A., furn mfr", "street": "Leicester Street", "kind": "person", "name": "Hymans, A.", "job": "furn mfr", "address": "210a Leicester Street"},
-    {"id": 224383, "year": 1878, "pages": "76", "listing": "29 Longden, Geo., butcher", "street": "Queensberry Street", "kind": "person", "name": "Longden, Geo.", "job": "butcher", "address": "29 Queensberry Street"},
-    {"id": 7014, "year": 1925, "pages": "242", "listing": "195 Barton & Munro Pty Ltd, fncy lthr gds", "street": "Queensberry Street", "kind": "org", "name": "Barton & Munro Pty Ltd", "job": "fncy lthr gds", "address": "195 Queensberry Street"},
-    {"id": 11185, "year": 1935, "pages": "196", "listing": "121 Saxon Tweeds Co, tweed mnfrs", "street": "Leicester Street", "kind": "org", "name": "Saxon Tweeds Co", "job": "tweed mnfrs", "address": "121 Leicester Street"},
-    {"id": 240825, "year": 1885, "pages": "101", "listing": "21 Foster & Cairnes, dressmakers", "street": "Madeline Street", "kind": "org", "name": "Foster & Cairnes", "job": "dressmakers", "address": "21 Madeline Street"},
-    {"id": 15779, "year": 1940, "pages": "216", "listing": "1 Tibaldi Small Gds Prod Co, small gds mfrs", "street": "Carlton Place", "kind": "org", "name": "Tibaldi Small Gds Prod Co", "job": "small gds mfrs", "address": "1 Carlton Place"},
-    {"id": 241905, "year": 1925, "pages": "244", "listing": "52 Sphinx Mftg Co Pty Ltd, elec plate brs gds mnfr", "street": "Sydney Road", "kind": "org", "name": "Sphinx Mftg Co Pty Ltd", "job": "elec plate brs gds mnfr", "address": "52 Sydney Road"},
-    {"id": 1880, "year": 1905, "pages": "190", "listing": "123 Mascotte & Co, American hygienic mushroom growers", "street": "Leicester Street", "kind": "org", "name": "Mascotte & Co", "job": "American hygienic mushroom growers", "address": "123 Leicester Street"},
-    {"id": 193626, "year": 1874, "pages": "106", "listing": "3 Farrar and Co., city cesspool contractors", "street": "Queensberry Street", "kind": "org", "name": "Farrar and Co.", "job": "city cesspool contractors", "address": "3 Queensberry Street"},
-    {"id": 11320, "year": 1935, "pages": "198", "listing": "156 Natnl Mtr Recond Pty Ltd, mtr engnrs", "street": "Pelham Street", "kind": "org", "name": "Natnl Mtr Recond Pty Ltd", "job": "mtr engnrs", "address": "156 Pelham Street"},
-    {"id": 8843, "year": 1930, "pages": "200", "listing": "173a McNeill & Bruce, mfg strs and prntrs", "street": "Queensberry Street", "kind": "org", "name": "McNeill & Bruce", "job": "mfg strs and prntrs", "address": "173a Queensberry Street"},
-    {"id": 8678, "year": 1930, "pages": "197", "listing": "35 Nitrolyte (Vic) Ltd, btry manufacturers", "street": "Leicester Street", "kind": "org", "name": "Nitrolyte (Vic) Ltd", "job": "btry manufacturers", "address": "35 Leicester Street"},
-    {"id": 60107, "year": 1863, "pages": "61", "listing": "42 Benson and Kemp, Argus agents", "street": "Berkley Street", "kind": "org", "name": "Benson and Kemp", "job": "Argus agents", "address": "42 Berkley Street"}
-  ];
+  // "I'm not sure…": the record picked from "Try these…" (below), or null
   let pick = null;
 
   // The words on each slide, by type. {n} is the name given on slide two.
@@ -388,7 +365,7 @@ sitemap: false
       dates: dated ? { from: val('born'), to: val('died'), approximate: false } : {},
       otherNames: [], legalStatuses: [], chronology: [], relations: [],
       // A suggestion cites its directory listing, as the contribution form does
-      recordSources: SUGGEST[pick] ? [directorySource(SUGGEST[pick])] : [],
+      recordSources: pick ? [directorySource(pick)] : [],
       places: dated && val('address') ? [{ address: val('address') }] : [],
       occupations: dated && val('job') ? [{ term: val('job') }] : [],
       sources: sourcesOf(),
@@ -412,7 +389,7 @@ sitemap: false
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || '{}');
     if (TEXT[d.kind]) kind = d.kind;
-    if (SUGGEST[d.pick]) pick = d.pick;
+    if (d.pick && d.pick.listing) pick = d.pick;
     FIELDS.forEach((f) => { if (f in d) { if (isBox(f)) $(f).checked = !!d[f]; else $(f).value = d[f]; } });
   } catch (e) { /* ignore */ }
 
@@ -500,7 +477,7 @@ sitemap: false
     nextLabel();
     $('bar').classList.toggle('wide', step === 'check');
     // The listing being worked on stays in view on every slide
-    const rec = SUGGEST[pick];
+    const rec = pick;
     $('refCard').hidden = !rec || step === 'kind' || step === 'done';
     if (rec) { $('refListing').textContent = `“${rec.listing}”`; $('refMeta').textContent = `${rec.street}, ${rec.year}`; }
     // One word per question. Before a type is picked, show a person's.
@@ -563,7 +540,8 @@ sitemap: false
           formVersion: 3, xml, targetId: '', website: $('website').value,
           // Goes to the private submissions sheet only, never into the entry
           contact: val('contact'),
-          records: SUGGEST[pick] ? [SUGGEST[pick].id] : [],
+          // Links the listing to the entry once it's accepted
+          records: pick ? [pick.id] : [],
           newEntry: true
         })
       });
@@ -599,15 +577,73 @@ sitemap: false
     save();
     show(route()[1]);
   }));
-  // "I'm not sure…" opens four suggestions; picking one fills in Who/What and Where
-  // Two people and two businesses at a time; ↻ draws four others
+  /* ---------- "I'm not sure…": four listings from the directories ---------- */
+  // Two people and two businesses with no entry and no links (a numeric
+  // entityID: the team hasn't linked them across years or to the electoral
+  // rolls), whose listing is simple and has a shortened word or two to write
+  // out, e.g. "17 Hayes, Henry, hairdrsr". ↻ draws four others.
+  const SHORTENED = /\b(?![a-z]*(?:er|ers|or|ors|ist|ists|ant|ants|ing|ess|man|men)\b)[a-z]*[bcdfghjklmnpqrstvwxz]{3,}[a-z]*\b|\b[a-z]+\.(?=$|\s)|\bmfrs?\b/;
+  const hasEntry = (word) => (window.ENTRY_FILES || []).some((f) => f.toLowerCase().split('-').includes(word.toLowerCase()));
+  function suggestionOf(r) {
+    if (typeof r.entityID !== 'number' || !r.pages || !r.street) return null;
+    const m = String(r.listing || '').match(/^(\d+[a-z]?)\s+(.*)$/);
+    if (!m || /[—()]/.test(m[2])) return null;
+    const parts = m[2].split(',').map((p) => p.trim());
+    const base = { id: r.entityID, year: r.year, pages: r.pages, listing: r.listing, street: r.street, kind: r.kind, address: `${m[1]} ${r.street}` };
+    if (r.kind === 'person' && parts.length === 3 && /^[A-Z][a-z]+$/.test(parts[0])
+        && /^(Mrs |Miss )?[A-Z][a-z]*\.?( [A-Z]\.)?$/.test(parts[1]) && SHORTENED.test(parts[2]) && !hasEntry(parts[0])) {
+      return { ...base, name: `${parts[0]}, ${parts[1]}`, job: parts[2] };
+    }
+    if (r.kind === 'org' && parts.length === 2 && SHORTENED.test(parts[1]) && !hasEntry(parts[0].split(/\s+/)[0])) {
+      return { ...base, name: parts[0], job: parts[1] };
+    }
+    return null;
+  }
+
   const shuffle = (xs) => xs.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
-  let shown = [];
-  function roll() {
-    const fresh = (k) => shuffle(SUGGEST.map((rec, i) => i).filter((i) => SUGGEST[i].kind === k && !shown.includes(i))).slice(0, 2);
-    shown = [...fresh('person'), ...fresh('org')];
-    $('tries').replaceChildren(...shown.map((i) => {
-      const rec = SUGGEST[i];
+  const pool = [];
+  const seen = new Set();
+  let yearsLeft = null;
+  let loadedYears = 0;
+  // Businesses like this are mostly in the 20th-century directories, so the
+  // first year drawn is one of those; later draws can be any year
+  async function topUp() {
+    if (!yearsLeft) {
+      const years = (await CGData.files({ source: 'Directory' })).map((f) => f.year).filter((y) => y >= 1872);
+      const later = shuffle(years.filter((y) => y >= 1915));
+      yearsLeft = [later[0], ...shuffle(years.filter((y) => y !== later[0]))];
+    }
+    const need = (k) => pool.filter((s) => s.kind === k && !seen.has(s.id)).length < 2;
+    // A new year on each of the first few draws, for variety; then only when running short
+    let loads = 0;
+    const wantNew = loadedYears < 4;
+    while (yearsLeft.length && loads < 4 && ((wantNew && loads === 0) || need('person') || need('org'))) {
+      loadedYears++;
+      const year = yearsLeft.shift();
+      loads++;
+      const records = await CGData.load({ source: 'Directory', years: [year] });
+      records.map(suggestionOf).filter(Boolean).forEach((s) => pool.push(s));
+    }
+  }
+  async function roll() {
+    $('reroll').disabled = true;
+    if (!$('tries').children.length) $('tries').textContent = 'Finding some…';
+    try { await topUp(); } catch (e) { /* show whatever we have */ }
+    const fresh = (k) => {
+      let left = pool.filter((s) => s.kind === k && !seen.has(s.id));
+      // Everything has been shown: start again
+      if (left.length < 2) { pool.filter((s) => s.kind === k).forEach((s) => seen.delete(s.id)); left = pool.filter((s) => s.kind === k); }
+      // Two different years where we can
+      const [first, ...rest] = shuffle(left);
+      if (!first) return [];
+      const second = rest.find((s) => s.year !== first.year) || rest[0];
+      return second ? [first, second] : [first];
+    };
+    const four = [...fresh('person'), ...fresh('org')];
+    four.forEach((s) => seen.add(s.id));
+    $('reroll').disabled = false;
+    if (!four.length) { $('tries').textContent = 'Sorry, the directories didn’t load. Try again in a moment.'; return; }
+    $('tries').replaceChildren(...four.map((rec) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'try-card';
@@ -616,7 +652,7 @@ sitemap: false
       b.append(l, m);
       b.addEventListener('click', () => {
         kind = rec.kind;
-        pick = i;
+        pick = rec;
         $('name').value = rec.name;
         $('job').value = rec.job;
         $('address').value = rec.address;
@@ -627,11 +663,11 @@ sitemap: false
       return b;
     }));
   }
-  roll();
   $('reroll').addEventListener('click', roll);
   $('unsureBtn').addEventListener('click', () => {
     const open = $('tryBox').hidden;
     $('tryBox').hidden = !open;
+    if (open && !$('tries').children.length) roll();
     $('unsureBtn').setAttribute('aria-expanded', String(open));
     if (open) $('tryBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
