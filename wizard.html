@@ -141,9 +141,17 @@ sitemap: false
     .try-card:hover { border-style: solid; border-color: var(--moss); background: var(--paper-deep); }
     .try-card small { display: block; color: var(--ink-faint); font-size: 13px; margin-top: 6px; }
     .mono { font-family: 'Courier Prime', monospace; font-size: 15px; }
-    .eg .mono { margin-top: 4px; }
-    .eg { color: var(--ink-faint); font-size: 15px; margin: -14px 0 18px; line-height: 1.5; }
+    /* Examples: a listing in the same box as the one being worked on, becoming the two fields below */
+    .eg { color: var(--ink-faint); font-size: 15px; margin: -14px 0 22px; line-height: 1.5; }
     .eg b { font-weight: 700; color: var(--ink); }
+    .eg-row { margin-top: 12px; }
+    .eg-row + .eg-row { margin-top: 20px; }
+    .eg-raw { background: #fff; border: 1px solid var(--paper-line); border-radius: 10px; padding: 10px 14px; }
+    .eg-raw .mono { font-size: 16px; color: var(--ink); }
+    .eg-arr { text-align: center; color: var(--moss); font-size: 18px; line-height: 1; margin: 6px 0; }
+    .eg-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .eg-fields p { background: #fff; border: 1px solid var(--sage-dark); border-radius: 8px; padding: 6px 10px; color: var(--ink); }
+    .eg-fields i { display: block; font-style: normal; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--moss); }
     .cta { margin-top: 22px; }
     .cta .fine { margin-left: 0; }
     .research { margin: -10px 0 18px; }
@@ -231,10 +239,16 @@ sitemap: false
       <h1 tabindex="-1" data-t="nameQ"></h1>
       <div class="eg" data-pick-only hidden>
         <p>Write it out in full, first name first:</p>
-        <p class="mono">16 Walker, M., ice cream <b>fctry</b></p>
-        <p>→ M. Walker, Ice cream <b>factory</b></p>
-        <p class="mono">4 Smith, <b>Wm.</b>, <b>btchr</b></p>
-        <p>→ <b>William</b> Smith, <b>Butcher</b></p>
+        <div class="eg-row">
+          <p class="eg-raw"><span class="mono">16 Walker, M., ice cream <b>fctry</b></span></p>
+          <p class="eg-arr" aria-label="becomes">↓</p>
+          <div class="eg-fields"><p><i>Name</i>M. Walker</p><p><i>Occupation</i>Ice cream <b>factory</b></p></div>
+        </div>
+        <div class="eg-row">
+          <p class="eg-raw"><span class="mono">4 Smith, <b>Wm.</b>, <b>btchr</b></span></p>
+          <p class="eg-arr" aria-label="becomes">↓</p>
+          <div class="eg-fields"><p><i>Name</i><b>William</b> Smith</p><p><i>Occupation</i><b>Butcher</b></p></div>
+        </div>
       </div>
       <div class="stack">
         <div class="fl"><label class="lbl" for="name">Name</label><input type="text" id="name"></div>
