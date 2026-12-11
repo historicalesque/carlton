@@ -136,8 +136,17 @@ sitemap: false
     .ref { max-width: 620px; margin: 14px auto 0; padding: 0 22px; font-size: 14px; color: var(--ink-faint); text-align: center; }
     .ref .mono { color: var(--ink); font-size: 14px; }
     .ref small { display: block; font-size: 13px; }
+    .ico { display: block; font-size: 1.6em; line-height: 1; margin-bottom: 8px; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+    .about-l { font-size: 16px; margin-bottom: 8px; }
+    .listing-big { background: #fff; border: 1px solid var(--paper-line); border-radius: 10px; padding: 16px 18px; margin-bottom: 20px; }
+    .listing-big .mono { font-size: 19px; display: block; }
+    .listing-big small { display: block; color: var(--ink-faint); font-size: 14px; margin-top: 6px; }
+    .about-notes { font-size: 16px; line-height: 1.5; padding-left: 20px; display: grid; gap: 8px; }
+    .foot { text-align: center; padding: 0 22px 20px; font-size: 14px; }
+    .foot a { color: var(--ink-faint); }
+    .foot a:hover { color: var(--moss); }
     .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 34px 12px; background: #fff; color: var(--ink);
+    .kind { font: inherit; font-family: var(--font-serif); font-size: clamp(1.25rem, 4vw, 1.5rem); padding: 22px 12px; background: #fff; color: var(--ink);
       border: 1px solid var(--sage-dark); border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
     .kind:hover { border-color: var(--moss); background: var(--paper-deep); }
     .kind[aria-pressed="true"] { border: 2px solid var(--moss); background: var(--paper-deep); }
@@ -162,16 +171,28 @@ sitemap: false
       <p class="pre"><span class="ws">Who? What? Where? When?</span> Contribute something about Carlton</p>
       <h1 tabindex="-1">I want to tell you about a Carlton…</h1>
       <div class="kinds">
-        <button type="button" class="kind" data-kind="person" aria-pressed="false">Person</button>
-        <button type="button" class="kind" data-kind="place" aria-pressed="false">Place</button>
-        <button type="button" class="kind" data-kind="org" aria-pressed="false">Business</button>
-        <button type="button" class="kind" data-kind="topic" aria-pressed="false">Topic</button>
+        <button type="button" class="kind" data-kind="person" aria-pressed="false"><span class="ico" aria-hidden="true">👤</span>Person</button>
+        <button type="button" class="kind" data-kind="place" aria-pressed="false"><span class="ico" aria-hidden="true">🏛️</span>Place</button>
+        <button type="button" class="kind" data-kind="org" aria-pressed="false"><span class="ico" aria-hidden="true">🏭</span>Business</button>
+        <button type="button" class="kind" data-kind="topic" aria-pressed="false"><span class="ico" aria-hidden="true">💡</span>Topic</button>
       </div>
       <button type="button" class="unsure" id="unsureBtn" aria-expanded="false" aria-controls="tryBox">I’m not sure…</button>
       <div id="tryBox" hidden>
         <div class="try-head"><h2 class="try">Try these…</h2><button type="button" class="reroll" id="reroll">↻ Others</button></div>
         <div class="tries" id="tries"></div>
       </div>
+    </section>
+
+    <!-- After a "Try these…" pick only; not one of the steps along the top -->
+    <section class="slide" data-step="about" data-pick-route hidden>
+      <h1 tabindex="-1">You’ve picked a directory listing</h1>
+      <p class="sub">The Melbourne directories were like a phone book before phones.</p>
+      <p class="about-l">The full listing in the book is:</p>
+      <p class="listing-big"><span class="mono" id="aboutListing"></span><small id="aboutMeta"></small></p>
+      <ul class="about-notes">
+        <li>The first number, if there is one, is the street number.</li>
+        <li>The listings use a lot of shortenings. Even writing out one helps our project!</li>
+      </ul>
     </section>
 
     <section class="slide" data-step="name" data-label="who" hidden>
@@ -279,6 +300,8 @@ sitemap: false
     </div>
   </form>
 
+  <footer class="foot"><a href="./">Carlton Common Ground</a></footer>
+
 <script>
   // Every entry on the site, to stop a second entry with the same name
   window.ENTRY_FILES = [{% for f in site.static_files %}{% if f.path contains '/civic/' and f.extname == '.xml' %}"{{ f.basename }}",{% endif %}{% endfor %}];
@@ -327,7 +350,8 @@ sitemap: false
   const SHORT = { person: 'them', place: 'it', org: 'it', topic: 'it' };
 
   // Slides for the chosen type, in order
-  const route = () => slides.filter((s) => !s.dataset.kinds || s.dataset.kinds.split(' ').includes(kind));
+  const route = () => slides.filter((s) => (!s.dataset.kinds || s.dataset.kinds.split(' ').includes(kind))
+    && (!('pickRoute' in s.dataset) || pick));
 
   // Same file-name rule as the contribution form and apps-script/Code.gs
   const fileNameOf = (t) => String(t).trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9_\-]/g, '').replace(/--+/g, '-');
@@ -478,7 +502,11 @@ sitemap: false
     $('bar').classList.toggle('wide', step === 'check');
     // The listing being worked on stays in view on every slide
     const rec = pick;
-    $('refCard').hidden = !rec || step === 'kind' || step === 'done';
+    $('refCard').hidden = !rec || step === 'kind' || step === 'done' || step === 'about';
+    if (rec) {
+      $('aboutListing').textContent = rec.listing;
+      $('aboutMeta').textContent = `${rec.street}, ${rec.year} directory, p. ${rec.pages}`;
+    }
     if (rec) { $('refListing').textContent = `“${rec.listing}”`; $('refMeta').textContent = `${rec.street}, ${rec.year}`; }
     // One word per question. Before a type is picked, show a person's.
     // Who/What is one crumb (the type and the name); it says Who or What once a type is picked
@@ -616,8 +644,9 @@ sitemap: false
     const need = (k) => pool.filter((s) => s.kind === k && !seen.has(s.id)).length < 2;
     // A new year on each of the first few draws, for variety; then only when running short
     let loads = 0;
-    const wantNew = loadedYears < 4;
-    while (yearsLeft.length && loads < 4 && ((wantNew && loads === 0) || need('person') || need('org'))) {
+    // Two years for the first draw, then one more on each of the next few
+    const fresh = loadedYears === 0 ? 2 : loadedYears < 5 ? 1 : 0;
+    while (yearsLeft.length && loads < 4 && (loads < fresh || need('person') || need('org'))) {
       loadedYears++;
       const year = yearsLeft.shift();
       loads++;
@@ -647,7 +676,7 @@ sitemap: false
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'try-card';
-      const l = document.createElement('span'); l.className = 'mono'; l.textContent = rec.listing;
+      const l = document.createElement('span'); l.className = 'mono'; l.textContent = rec.listing.replace(/^\d+[a-z]?\s+/, '');
       const m = document.createElement('small'); m.textContent = `${rec.street} · ${rec.year}`;
       b.append(l, m);
       b.addEventListener('click', () => {
