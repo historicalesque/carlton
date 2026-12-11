@@ -55,6 +55,7 @@ sitemap: false
     h1 { font-family: var(--font-serif); font-weight: normal; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.2; margin-bottom: 26px; }
     h1:focus { outline: none; }
     .sub { color: var(--ink-faint); font-size: 15px; margin: -16px 0 22px; }
+    .sub a { color: var(--moss); }
 
     input[type="text"], textarea {
       width: 100%; font: inherit; font-size: 20px; padding: 14px 16px; background: #fff; color: var(--ink);
@@ -210,6 +211,7 @@ sitemap: false
 
     <section class="slide" data-step="story" data-label="Why" hidden>
       <h1 tabindex="-1" data-t="storyQ"></h1>
+      <p class="sub" data-pick-only hidden>Found more on <a id="troveMore" target="_blank" rel="noopener">Trove</a>? Share it here.</p>
       <label class="sr" for="story">The story</label>
       <textarea id="story" rows="8" placeholder="A few sentences is plenty."></textarea>
       <p class="problem" id="storyProblem" role="alert" hidden></p>
@@ -243,6 +245,7 @@ sitemap: false
 
     <section class="slide wide" data-step="check" data-label="Check" hidden>
       <h1 tabindex="-1">Look right?</h1>
+      <p class="sub">If the editors approve it, it could look like this on the site.</p>
       <div id="pvEntry"></div>
       <p class="problem" id="sendProblem" role="alert" hidden></p>
     </section>
@@ -405,7 +408,7 @@ sitemap: false
     $('jobBox').hidden = !t.jobPh;
     document.querySelectorAll('[data-pick-only]').forEach((el) => { el.hidden = pick === null; });
     $('moreLine').hidden = pick !== null;
-    $('troveSearch').href = `https://trove.nla.gov.au/search/category/newspapers?keyword=${encodeURIComponent(`"${val('name').replace(/^(.*?),\s*(.*)$/, '$2 $1')}" Carlton`)}`;
+    $('troveMore').href = $('troveSearch').href = `https://trove.nla.gov.au/search/category/newspapers?keyword=${encodeURIComponent(`"${val('name').replace(/^(.*?),\s*(.*)$/, '$2 $1')}" Carlton`)}`;
     $('troveBox').hidden = !$('srcTrove').checked;
     $('authorBox').hidden = !$('creditNamed').checked;
     $('creditAs').textContent = $('creditNamed').checked ? 'to me by the name above' : 'as “Community Contribution”';
