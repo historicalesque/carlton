@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://historicalesque.github.io/carlton/schema/carlton.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" type="org" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Austral Charcoal Supply Company</title>
+        <respStmt key="community">
+          <resp>Credited as</resp>
+          <name>Community Contribution</name>
+        </respStmt>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Carlton Common Ground</publisher>
+        <idno type="entry">Austral-Charcoal-Supply-Company</idno>
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <listBibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1945">Sands &amp; McDougall Directory, 1945, p. 213: 119 Austral Charcoal Sply Co, charcoal merchts</ref></bibl>
+        </listBibl>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc status="draft">
+      <change when="2026-12-14" type="created">Contributed through the Add an entry page.</change>
+    </revisionDesc>
+  </teiHeader>
+  <standOff>
+    <listOrg>
+      <org xml:id="subject">
+        <orgName type="main">Austral Charcoal Supply Company</orgName>
+        <state type="activity">
+          <label>Charcoal merchants</label>
+        </state>
+        <place type="address">
+          <placeName>119 Bouverie Street</placeName>
+        </place>
+      </org>
+    </listOrg>
+  </standOff>
+  <text>
+    <body>
+      <div type="detail">
+        <p>Austral Charcoal Supply Company, charcoal merchants, is listed at 119 Bouverie Street in the 1945 directory.</p>
+        <p>Before the Second World War, Austral purchased charcoal from wholesale producers. Petrol rationing in 1941 created a surge in demand for charcoal as an alternative fuel source for motor vehicles. Austral's manager, P.W. Wright, expanded the firm with its own production kilns in the Murray Valley.</p>
+      </div>
+    </body>
+    <back>
+      <div type="bibliography">
+        <listBibl>
+          <bibl><ref target="https://trove.nla.gov.au/newspaper/article/278651101">Trove</ref></bibl>
+        </listBibl>
+      </div>
+    </back>
+  </text>
+</TEI>
