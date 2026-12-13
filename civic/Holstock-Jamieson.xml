@@ -24,7 +24,7 @@
       </sourceDesc>
     </fileDesc>
     <revisionDesc status="draft">
-      <change when="2026-12-14" type="created">Contributed through the Add an entry page.</change>
+      <change when="2026-12-14" type="created">Contributed through the contribution form.</change>
     </revisionDesc>
   </teiHeader>
   <standOff>
@@ -52,6 +52,10 @@
       <div type="bibliography">
         <listBibl>
           <bibl><ref target="https://trove.nla.gov.au/newspaper/article/278595751">Trove</ref></bibl>
+          <bibl><ref target="https://trove.nla.gov.au/newspaper/article/201625559">Advertising</ref>, <hi rend="italic">Age</hi>, 22 May 1926, 7.</bibl>
+          <bibl><ref target="https://trove.nla.gov.au/newspaper/article/261993061">Advertising</ref>, <hi rend="italic">Australian Jewish News</hi>, 3 September 1937, 14.</bibl>
+          <bibl>"<ref target="https://trove.nla.gov.au/newspaper/article/205634234">City Property Brings </ref>£<ref target="https://trove.nla.gov.au/newspaper/article/205634234">13,000</ref>", <hi rend="italic">Age</hi>, 3 June 1939, 29.</bibl>
+          <bibl>"<ref target="https://trove.nla.gov.au/newspaper/article/12128419">Boy Killed</ref>", <hi rend="italic">Argus</hi>, 15 May 1939, 2.</bibl>
         </listBibl>
       </div>
     </back>
