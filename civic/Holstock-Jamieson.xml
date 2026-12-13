@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://historicalesque.github.io/carlton/schema/carlton.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" type="org" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Holstock &amp; Jamieson</title>
+        <respStmt key="community">
+          <resp>Credited as</resp>
+          <name>Community Contribution</name>
+        </respStmt>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Carlton Common Ground</publisher>
+        <idno type="entry">Holstock-Jamieson</idno>
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <listBibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1945">Sands &amp; McDougall Directory, 1945, p. 213: 167 Holstock &amp; Jamieson Pty Ltd, mtr engnrs</ref></bibl>
+        </listBibl>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc status="draft">
+      <change when="2026-12-14" type="created">Contributed through the Add an entry page.</change>
+    </revisionDesc>
+  </teiHeader>
+  <standOff>
+    <listOrg>
+      <org xml:id="subject" to="1984">
+        <orgName type="main">Holstock &amp; Jamieson</orgName>
+        <state type="activity">
+          <label>Motor engineers</label>
+        </state>
+        <place type="address">
+          <placeName>167 Berkley Street</placeName>
+        </place>
+      </org>
+    </listOrg>
+  </standOff>
+  <text>
+    <body>
+      <div type="detail">
+        <p>Holstock &amp; Jamieson, motor engineers, were in the early 1920s a small firm on Victoria Street on the west side of Swanston. Despite the economic conditions at the start of the decade, the firm was booming by the late 1930s, providing parts, body repairs, and engine servicing, for the growing number of motor vehicle makes on Melbourne's roads. Around 1937, the firm leased a larger site on the corner of Elizabeth and Berkeley Streets.</p>
+        <p>The year 1939 brought both success and tragedy. The firm purchased the site it had been occupying at a cost of £13,000, one of the largest property deals in the city that year. In May, seventeen-year-old Leslie Vains was knocking off on a Saturday afternoon to play football with his workmates. Descending the workshop stairs, he reached into the open goods lift shaft to wave at his friends further down, and was dragged into the mechanism and killed by the descending counterweight.</p>
+        <p>The firm was liquidated in 1984.</p>
+      </div>
+    </body>
+    <back>
+      <div type="bibliography">
+        <listBibl>
+          <bibl><ref target="https://trove.nla.gov.au/newspaper/article/278595751">Trove</ref></bibl>
+        </listBibl>
+      </div>
+    </back>
+  </text>
+</TEI>
