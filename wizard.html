@@ -23,7 +23,18 @@ sitemap: false
   The script opens a pull request and adds a row to the submissions sheet.
   Without an endpoint, Finish only shows the thank-you slide.
 
-  Answers are kept in this browser (localStorage) until Finish.
+  Advanced editor: a button at the top right turns the slides into one page
+  with every section of an entry (summary, more sources, addresses, other
+  names, a chronology…), in this same page: nothing is posted or stored to
+  switch. The switch plays in slow stages behind a "One moment please…"
+  message: the answers gather onto one page under their questions, the
+  questions turn into the advanced labels, then the empty sections come in.
+  It's instant when nothing but the type is filled in, and a short fade for
+  reduced motion. Simple mode is locked while the advanced editor holds
+  something the slides can't show.
+
+  Nothing is kept in the browser: leaving the page asks first if anything
+  has been written.
 {% endcomment -%}
 <!DOCTYPE html>
 <html lang="en">
@@ -195,6 +206,104 @@ sitemap: false
     #pvEntry .pv-entry { background: #fff; border: 1px solid var(--paper-line); padding: 22px 20px; border-radius: 10px; }
     .note { font-size: 14px; color: var(--ink-faint); }
 
+
+    /* The story's formatting: italic, bold, links (kept by the entry builder as <hi> and <ref>) */
+    .rich-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+    .rich-bar button, .rich-link button { font: inherit; font-size: 15px; min-width: 44px; height: 38px; padding: 0 12px; background: #fff; border: 1px solid var(--sage-dark); border-radius: 8px; color: var(--ink); cursor: pointer; }
+    .rich-bar button:hover, .rich-link button:hover { border-color: var(--moss); background: var(--paper-deep); }
+    .rich-bar button i, .rich-bar button b { font-family: var(--font-serif); font-size: 17px; }
+    .rich-link { display: flex; gap: 6px; margin-bottom: 8px; }
+    .rich-link[hidden] { display: none; }
+    .rich-link input[type="text"] { font-size: 16px; padding: 8px 12px; }
+    .rich-text { min-height: 9em; font-size: 17px; line-height: 1.55; padding: 14px 16px; background: #fff; color: var(--ink); border: 1px solid var(--sage-dark); border-radius: 10px; overflow-wrap: anywhere; }
+    .rich-text:focus { outline: 2px solid var(--moss); outline-offset: 1px; border-color: var(--moss); }
+    .rich-text:empty::before { content: attr(data-placeholder); color: #9a9d84; }
+    .rich-text p { margin: 0 0 .7em; }
+    .rich-text a { color: var(--moss); }
+    .linkish { font: inherit; background: none; border: 0; padding: 0; color: var(--moss); text-decoration: underline; cursor: pointer; }
+
+    /* The switch between the slides and the advanced editor: top right, always there */
+    .mode { position: fixed; top: 14px; right: 16px; z-index: 30; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 230px; }
+    .mode[hidden] { display: none; }
+    .mode-btn { font: inherit; font-size: 15px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--moss); background: #fff; color: var(--moss-deep); cursor: pointer; box-shadow: 0 1px 4px rgba(50, 53, 31, .12); }
+    .mode-btn:hover { background: var(--paper-deep); }
+    .mode-btn.on { background: var(--moss); color: var(--paper); }
+    #wizard[hidden], .steps[hidden] { display: none; }
+    .mode-btn:disabled, .mode-btn[aria-disabled="true"] { background: var(--paper-deep); color: var(--ink-faint); border-color: var(--sage); cursor: not-allowed; box-shadow: none; }
+    .mode-btn:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+    .mode-why { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-faint); text-align: right; background: var(--paper); padding: 4px 6px; border-radius: 6px; }
+    .mode-why[hidden] { display: none; }
+    @media (max-width: 900px) {
+      .mode { position: static; max-width: none; padding: 12px 14px 0; }
+      .mode-why { max-width: 320px; }
+    }
+    .steps, #wizard, .ref { transition: opacity .4s ease; }
+    .fading { opacity: 0; }
+
+    /* The advanced editor */
+    .adv { width: 100%; max-width: 680px; margin: 0 auto; padding: 30px 22px 40px; }
+    .adv[hidden] { display: none; }
+    .adv h1 { font-size: clamp(1.6rem, 4vw, 2rem); margin-bottom: 8px; }
+    .adv-intro { font-size: 15px; color: var(--ink-soft); line-height: 1.5; margin-bottom: 12px; }
+    .adv input[type="text"], .adv textarea { font-size: 17px; padding: 11px 14px; }
+    .sec { border-top: 1px solid var(--paper-line); padding: 18px 0; }
+    .sec[hidden] { display: none; }
+    .hd { display: grid; font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+    .hd > * { grid-area: 1 / 1; }
+    .hd .q { font-family: var(--font-serif); font-weight: normal; font-size: 1.25rem; opacity: 0; }
+    .adv .hint { font-size: 13px; color: var(--ink-faint); margin: 8px 0 0; }
+    .adv .hd + .hint { margin: -4px 0 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--sage-dark); background: var(--paper); color: var(--ink); cursor: pointer; border-radius: 6px; }
+    .chip:hover { border-color: var(--moss); }
+    .chip[aria-pressed="true"] { background: var(--moss); border-color: var(--moss); color: var(--paper); }
+    .chip:focus-visible, .add:focus-visible, .rm:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+    .line { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; margin: 10px 0; cursor: pointer; }
+    .line input { width: 20px; height: 20px; accent-color: var(--moss); flex: none; margin: 0; }
+    .line a { color: var(--moss); }
+    .small { display: block; font-size: 13px; color: var(--ink-faint); margin: 14px 0 5px; }
+    .pair .small { margin-top: 0; }
+    .rows { display: grid; gap: 8px; }
+    .rows:empty { display: none; }
+    .row { display: flex; gap: 8px; }
+    .row input[type="text"].date { flex: 0 0 9em; }
+    .rm { font: inherit; flex: none; width: 44px; background: none; border: 1px solid var(--sage); border-radius: 10px; color: var(--ink-faint); cursor: pointer; }
+    .rm:hover { border-color: var(--moss); color: var(--ink); }
+    .add { font: inherit; font-size: 14px; margin-top: 10px; background: none; border: 1px solid var(--sage-dark); border-radius: 999px; padding: 7px 14px; color: var(--moss-deep); cursor: pointer; }
+    .add:hover { border-color: var(--moss); background: var(--paper-deep); }
+    .stack-s { display: grid; }
+    .adv-actions { display: flex; gap: 12px; padding-top: 22px; border-top: 1px solid var(--paper-line); }
+    .btn.ghost { background: none; color: var(--moss-deep); }
+    #advPreview { margin-top: 22px; }
+    #advPreview .pv-entry { background: #fff; border: 1px solid var(--paper-line); padding: 22px 20px; border-radius: 10px; }
+
+    /* Switching, in stages: the answers come in (.gathered), the questions turn into labels (.labelled),
+       the empty sections come in (.expanded). Each section waits var(--d) for the ones before it. */
+    .adv.steady .hd .q { display: none; }
+    .adv .sec { transition: opacity .9s ease, transform .9s ease, max-height 1s ease, padding 1s ease, border-color 1s ease; transition-delay: var(--d, 0ms); }
+    .adv:not(.steady) .sec { overflow: hidden; }
+    .adv .sec.filled { opacity: 0; transform: translateY(18px); }
+    .adv.gathered .sec.filled { opacity: 1; transform: none; }
+    .adv .sec.empty { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; border-top-color: transparent; }
+    .adv.expanded .sec.empty { max-height: 60em; opacity: 1; padding-top: 18px; padding-bottom: 18px; border-top-color: var(--paper-line); }
+    .adv .hd > * { transition: opacity 1.1s ease; }
+    .adv .hd .l { opacity: 0; }
+    .adv.labelled .hd .q { opacity: 0; }
+    .adv:not(.labelled) .hd .q { opacity: 1; }
+    .adv.labelled .hd .l { opacity: 1; }
+    .adv .chrome, .adv .add, .adv [data-sec="dates"] .line { opacity: 0; transition: opacity 1s ease; }
+    .adv.expanded .chrome, .adv.expanded .add, .adv.expanded [data-sec="dates"] .line { opacity: 1; }
+    .veil { position: fixed; inset: 0; z-index: 40; background: rgba(50, 53, 31, .28); opacity: 0; transition: opacity .4s ease; }
+    .veil.on { opacity: 1; }
+    .veil[hidden], .wait[hidden] { display: none; }
+    .wait { position: fixed; left: 50%; top: 110px; z-index: 41; transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px);
+      background: var(--paper); border: 1px solid var(--paper-line); border-radius: 14px; padding: 18px 28px; text-align: center; box-shadow: 0 10px 40px rgba(28, 30, 18, .25); opacity: 0; transition: opacity .4s ease; }
+    .wait.on { opacity: 1; }
+    #waitText { font-family: var(--font-serif); font-size: 22px; color: var(--ink); }
+    .wait-stage { font-size: 14px; color: var(--ink-faint); margin-top: 6px; }
+    @media (prefers-reduced-motion: reduce) {
+      .adv .sec, .adv .hd > *, .adv .chrome, .adv .add, .adv [data-sec="dates"] .line, .steps, #wizard, .ref { transition: none; }
+    }
     @media (max-width: 520px) {
       .bar { padding-bottom: 22px; }
       .bar .btn.go { flex: 1; }
@@ -202,6 +311,10 @@ sitemap: false
   </style>
 </head>
 <body>
+  <div class="mode" id="modeBox">
+    <button type="button" class="mode-btn" id="modeBtn" aria-describedby="modeWhy">Advanced editor</button>
+    <p class="mode-why" id="modeWhy" hidden></p>
+  </div>
   <ol class="steps" id="steps" aria-hidden="true"></ol>
   <p class="sr" id="stepOf" aria-live="polite"></p>
   <div class="ref" id="refCard" hidden><p class="listing-big"><span class="mono" id="refListing"></span><small id="refMeta"></small></p></div>
@@ -289,7 +402,7 @@ sitemap: false
         <div id="otherBox" hidden><label class="sr" for="other">Other source</label><input type="text" id="other" placeholder="Link, or where you found it"></div>
       </div>
       <p class="problem" id="howProblem" role="alert" hidden></p>
-      <p class="more" id="moreLine">More than one source? <a href="form?from=wizard" id="toForm">Try our advanced contribution form.</a></p>
+      <p class="more" id="moreLine">More than one source? <button type="button" class="linkish" id="toAdv">Switch to the advanced editor.</button></p>
     </section>
 
     <section class="slide" data-step="story" data-label="Why" hidden>
@@ -298,8 +411,15 @@ sitemap: false
         <p class="sub">Look them up, then add what you find. Even one date or detail helps.</p>
         <a class="out" id="troveMore" target="_blank" rel="noopener">Search Trove ↗</a>
       </div>
-      <label class="sr" for="story">The story</label>
-      <textarea id="story" rows="8" placeholder="A few sentences is plenty."></textarea>
+      <div class="rich" data-editor>
+        <div class="rich-bar" role="toolbar" aria-label="Formatting" aria-controls="story">
+          <button type="button" data-cmd="italic" aria-label="Italic"><i>I</i></button>
+          <button type="button" data-cmd="bold" aria-label="Bold"><b>B</b></button>
+          <button type="button" data-cmd="link">Link</button>
+        </div>
+        <div class="rich-link" hidden><label class="sr" for="storyLink">Link address</label><input type="text" id="storyLink" placeholder="Paste the link, e.g. a Trove article" inputmode="url"><button type="button" class="rich-add">Add link</button><button type="button" class="rich-cancel">Cancel</button></div>
+        <div id="story" class="rich-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="The story" data-placeholder="A few sentences is plenty."></div>
+      </div>
       <p class="problem" id="storyProblem" role="alert" hidden></p>
     </section>
 
@@ -351,6 +471,118 @@ sitemap: false
     </div>
   </form>
 
+  <!-- The advanced editor: every section of an entry on one page. Its .q
+       headings are the slides' questions, shown only while switching. -->
+  <div class="adv" id="adv" hidden>
+    <div class="chrome">
+      <h1 id="advHead" tabindex="-1">Suggest entry contents</h1>
+      <p class="adv-intro">Everything you’ve written is here. Add as much as you know; every section is optional apart from a name and a few words.</p>
+    </div>
+
+    <section class="sec" data-sec="kind">
+      <h2 class="hd" id="aKindHead"><span class="q" aria-hidden="true">I want to tell you about a Carlton…</span><span class="l">What is this entry about?</span></h2>
+      <div class="chips" role="group" aria-labelledby="aKindHead">
+        <button type="button" class="chip" data-kind="person" aria-pressed="false">A person</button>
+        <button type="button" class="chip" data-kind="org" aria-pressed="false">A business or organisation</button>
+        <button type="button" class="chip" data-kind="place" aria-pressed="false">A place, street or building</button>
+        <button type="button" class="chip" data-kind="topic" aria-pressed="false">A topic</button>
+      </div>
+    </section>
+
+    <section class="sec" data-sec="title">
+      <h2 class="hd"><span class="q" aria-hidden="true" data-q="nameQ"></span><label class="l" for="aTitle">Entry title</label></h2>
+      <input type="text" id="aTitle">
+      <p class="hint">For a person, first name first, e.g. Ellen Hogan, not Hogan, Ellen.</p>
+    </section>
+
+    <section class="sec" data-sec="summary">
+      <h2 class="hd"><span class="q" aria-hidden="true">In a sentence or two, who or what was this?</span><label class="l" for="aSummary">In a sentence or two, who or what was this?</label></h2>
+      <textarea id="aSummary" rows="3" placeholder="e.g. Ellen Hogan was publican of the Otago Hotel in Pelham Street in the mid 1870s."></textarea>
+    </section>
+
+    <section class="sec" data-sec="story">
+      <h2 class="hd"><span class="q" aria-hidden="true">Why? Tell us the story.</span><span class="l" id="aStoryHead">Tell us everything!</span></h2>
+      <div class="rich" data-editor>
+        <div class="rich-bar" role="toolbar" aria-label="Formatting" aria-controls="aStory">
+          <button type="button" data-cmd="italic" aria-label="Italic"><i>I</i></button>
+          <button type="button" data-cmd="bold" aria-label="Bold"><b>B</b></button>
+          <button type="button" data-cmd="link">Link</button>
+        </div>
+        <div class="rich-link" hidden><label class="sr" for="aStoryLink">Link address</label><input type="text" id="aStoryLink" placeholder="Paste the link, e.g. a Trove article" inputmode="url"><button type="button" class="rich-add">Add link</button><button type="button" class="rich-cancel">Cancel</button></div>
+        <div id="aStory" class="rich-text" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="aStoryHead" data-placeholder="A paragraph is plenty."></div>
+      </div>
+    </section>
+
+    <section class="sec" data-sec="sources">
+      <h2 class="hd"><span class="q" aria-hidden="true">How do you know?</span><span class="l" id="aSourcesHead">Where did you find this?</span></h2>
+      <label class="line"><input type="checkbox" id="aMemory"> From my own or my family’s memory</label>
+      <div class="rows" id="aSources" data-rows="source"></div>
+      <button type="button" class="add" data-add="aSources">+ Add a source</button>
+    </section>
+
+    <section class="sec" data-sec="dates" data-dated>
+      <h2 class="hd"><span class="q" aria-hidden="true" data-q="yearsQ"></span><span class="l">Dates</span></h2>
+      <div class="pair">
+        <div><label class="small" for="aFrom" data-t="fromLabel"></label><input type="text" id="aFrom" inputmode="numeric"></div>
+        <div><label class="small" for="aTo" data-t="toLabel"></label><input type="text" id="aTo" inputmode="numeric"></div>
+      </div>
+      <label class="line"><input type="checkbox" id="aApprox"> These dates are approximate</label>
+    </section>
+
+    <section class="sec" data-sec="places" data-dated>
+      <h2 class="hd"><span class="q" aria-hidden="true" data-q="lifeQ"></span><span class="l" id="aPlacesHead">Addresses</span></h2>
+      <div class="rows" id="aPlaces" data-rows="place"></div>
+      <button type="button" class="add" data-add="aPlaces">+ Add an address</button>
+    </section>
+
+    <section class="sec" data-sec="job" data-dated>
+      <h2 class="hd"><span class="q" aria-hidden="true" data-q="jobLabel"></span><span class="l" id="aJobsHead" data-t="jobAdv"></span></h2>
+      <div class="rows" id="aJobs" data-rows="job"></div>
+      <button type="button" class="add" data-add="aJobs">+ Add another</button>
+    </section>
+
+    <section class="sec" data-sec="names">
+      <h2 class="hd"><span class="q" aria-hidden="true">Other names</span><span class="l" id="aNamesHead">Other names</span></h2>
+      <p class="hint">Earlier or later names, e.g. a maiden name, or Carlton Inn, later the Corkman Hotel.</p>
+      <div class="rows" id="aNames" data-rows="name"></div>
+      <button type="button" class="add" data-add="aNames">+ Add a name</button>
+    </section>
+
+    <section class="sec" data-sec="chron">
+      <h2 class="hd"><span class="q" aria-hidden="true">Chronology</span><span class="l" id="aChronHead">Chronology</span></h2>
+      <p class="hint">Dated events, one per row.</p>
+      <div class="rows" id="aChron" data-rows="event"></div>
+      <button type="button" class="add" data-add="aChron">+ Add an event</button>
+    </section>
+
+    <section class="sec" data-sec="you">
+      <h2 class="hd"><span class="q" aria-hidden="true">About you</span><span class="l" id="aYouHead">How should we credit this?</span></h2>
+      <div class="stack-s" role="radiogroup" aria-labelledby="aYouHead">
+        <label class="line"><input type="radio" name="aCredit" id="aAnon" checked> Anonymous: credit as “Community Contribution”</label>
+        <label class="line"><input type="radio" name="aCredit" id="aNamed"> Credit me by name</label>
+      </div>
+      <div id="aAuthorBox" hidden><label class="sr" for="aAuthor">Your name, as it should appear</label><input type="text" id="aAuthor" placeholder="Your name, as it should appear" autocomplete="name"></div>
+      <label class="line"><input type="checkbox" id="aLicence"> <span>I agree that what I’ve written may be published under a <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> licence and credited as chosen above.</span></label>
+      <label class="small" for="aContact">How might we contact you? <span class="tag">Not published</span></label>
+      <input type="text" id="aContact" placeholder="Email or phone" autocomplete="email">
+    </section>
+
+    <div class="chrome adv-actions">
+      <button type="button" class="btn go" id="advSend">Send</button>
+      <button type="button" class="btn ghost" id="advPreviewBtn">Preview</button>
+    </div>
+    <p class="problem" id="advProblem" role="alert" hidden></p>
+    <div id="advPreview" hidden></div>
+  </div>
+
+  <!-- While switching between the two -->
+  <div class="veil" id="veil" hidden></div>
+  <div class="wait" id="wait" role="dialog" aria-modal="true" aria-labelledby="waitText" hidden>
+    <p id="waitText">One moment please…</p>
+    <p class="wait-stage" id="waitStage"></p>
+  </div>
+  <p class="sr" id="modeSaid" aria-live="polite"></p>
+
   <footer class="foot">Go to the main site: <a href="./">Carlton Common Ground</a></footer>
 
 <script>
@@ -360,12 +592,12 @@ sitemap: false
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  const val = (id) => $(id).value.trim();
+  // The story is a formatting box (contenteditable), the rest are inputs
+  const val = (id) => { const el = $(id); return (el.isContentEditable ? el.innerText : el.value).trim(); };
   const form = $('wizard');
   const slides = [...document.querySelectorAll('.slide')];
-  const KEY = 'cg-add-an-entry-v1';
-  const FIELDS = ['name', 'born', 'died', 'address', 'job', 'story', 'srcMemory', 'srcTrove', 'trove', 'srcOther', 'other', 'creditAnon', 'creditNamed', 'author', 'contact', 'licence'];
-  const PROBLEMS = ['nameProblem', 'howProblem', 'storyProblem', 'youProblem', 'sendProblem'];
+    const FIELDS = ['name', 'born', 'died', 'address', 'job', 'srcMemory', 'srcTrove', 'trove', 'srcOther', 'other', 'creditAnon', 'creditNamed', 'author', 'contact', 'licence'];
+  const PROBLEMS = ['nameProblem', 'howProblem', 'storyProblem', 'youProblem', 'sendProblem', 'advProblem'];
   // The contribution form's Apps Script (apps-script/Code.gs)
   const ENDPOINT = {{ site.contribution_endpoint | default: '' | jsonify }};
   let current = 0;
@@ -378,19 +610,19 @@ sitemap: false
     person: {
       nameQ: 'Who are you adding?', namePh: 'Full name, e.g. Ellen Hogan',
       yearsQ: 'When did {n} live?', fromLabel: 'Born', fromPh: 'Born (optional)', toLabel: 'Died', toPh: 'Died (optional)',
-      lifeQ: 'Where did {n} live?', addressPh: 'Address (optional)', jobLabel: 'Occupation', jobPh: 'Occupation (optional)',
+      lifeQ: 'Where did {n} live?', addressPh: 'Address (optional)', jobLabel: 'Occupation', jobAdv: 'Occupation or trade', jobPh: 'Occupation (optional)',
       storyQ: 'Why? Tell us the story.', troveHint: 'Look for a birth or death notice. Leaving it blank is fine.'
     },
     place: {
       nameQ: 'Which place?', namePh: 'Name, e.g. Trades Hall',
       yearsQ: 'When was it there?', fromLabel: 'Built', fromPh: 'Built (optional)', toLabel: 'Gone', toPh: 'Gone (optional)',
-      lifeQ: 'Where is it?', addressPh: 'Address (optional)', jobLabel: 'Use', jobPh: 'Use (optional)',
+      lifeQ: 'Where is it?', addressPh: 'Address (optional)', jobLabel: 'Use', jobAdv: 'Use', jobPh: 'Use (optional)',
       storyQ: 'Why? Tell us the story.'
     },
     org: {
       nameQ: 'What was it called?', namePh: 'Name, e.g. Carlton Brewery',
       yearsQ: 'When was it open?', fromLabel: 'Opened', fromPh: 'Opened (optional)', toLabel: 'Closed', toPh: 'Closed (optional)',
-      lifeQ: 'Where was it?', troveHint: 'Look for when it opened or closed. Leaving it blank is fine.', addressPh: 'Address (optional)', jobLabel: 'What it did', jobPh: 'What it did (optional)',
+      lifeQ: 'Where was it?', troveHint: 'Look for when it opened or closed. Leaving it blank is fine.', addressPh: 'Address (optional)', jobLabel: 'What it did', jobAdv: 'What it did', jobPh: 'What it did (optional)',
       storyQ: 'Why? Tell us the story.'
     },
     topic: {
@@ -410,17 +642,9 @@ sitemap: false
   const fileNameOf = (t) => String(t).trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9_\-]/g, '').replace(/--+/g, '-');
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // How do you know? The buttons become ordinary references behind the scenes
+  // How do you know? The buttons, or the advanced editor's rows, become ordinary references behind the scenes
   const isUrl = (t) => /^https?:\/\/\S+$/i.test(t);
-  function sourcesOf() {
-    const out = [];
-    if ($('srcMemory').checked) out.push({ text: 'Personal memory of the contributor' });
-    if ($('srcTrove').checked && val('trove')) out.push({ text: 'Trove', href: val('trove') });
-    if ($('srcOther').checked && val('other')) out.push(isUrl(val('other')) ? { href: val('other') } : { text: val('other') });
-    return out;
-  }
-
-  const named = () => $('creditNamed').checked && !!val('author');
+  const isTrove = (t) => /^https?:\/\/(\w+\.)?trove\.nla\.gov\.au\//i.test(t);
 
   // The first line of the story after a pick, from the slides so far:
   // "Wm. King, boot manufacturer, is listed at 27 Ballarat Street in the 1878 directory."
@@ -440,46 +664,47 @@ sitemap: false
     };
   }
 
+  // The entry, from whichever mode is showing (see "Simple and advanced modes" below)
   function collect() {
-    const name = val('name').replace(/\s+/g, ' ');
+    const m = model();
+    const name = m.name.replace(/\s+/g, ' ');
     const parts = name.split(' ');
-    const surname = kind === 'person' && parts.length > 1 ? parts.pop() : '';
-    const dated = kind !== 'topic';
+    const surname = m.kind === 'person' && parts.length > 1 ? parts.pop() : '';
+    const dated = m.kind !== 'topic';
+    const named = m.named && !!m.author;
+    const sources = [];
+    if (m.memory) sources.push({ text: 'Personal memory of the contributor' });
+    m.sources.forEach((t) => sources.push(isTrove(t) ? { text: 'Trove', href: t } : isUrl(t) ? { href: t } : { text: t }));
     return {
-      recordId: fileNameOf(name), title: name, kind,
-      forenames: kind === 'person' ? parts.join(' ') : '', surname,
-      authors: named() ? [val('author')] : [], kept: false,
-      credits: { community: !named(), computerDraft: false, computerAdditions: false },
-      dates: dated ? { from: val('born'), to: val('died'), approximate: false } : {},
-      otherNames: [], legalStatuses: [], chronology: [], relations: [],
+      recordId: fileNameOf(name), title: name, kind: m.kind,
+      forenames: m.kind === 'person' ? parts.join(' ') : '', surname,
+      authors: named ? [m.author] : [], kept: false,
+      credits: { community: !named, computerDraft: false, computerAdditions: false },
+      dates: dated ? { from: m.born, to: m.died, approximate: m.approx } : {},
+      otherNames: m.otherNames.map((n) => ({ name: n })), legalStatuses: [],
+      chronology: m.chron.map((c) => ({ date: c.date, event: c.event })), relations: [],
       // A suggestion cites its directory listing, as the contribution form does
       recordSources: pick ? [directorySource(pick)] : [],
-      places: dated && val('address') ? [{ address: val('address') }] : [],
-      occupations: dated && val('job') ? [{ term: val('job') }] : [],
-      sources: sourcesOf(),
-      summary: '',
-      articleHtml: val('story').split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join(''),
+      places: dated ? m.places.map((a) => ({ address: a })) : [],
+      occupations: dated ? m.jobs.map((t) => ({ term: t })) : [],
+      sources,
+      summary: m.summary,
+      articleHtml: m.storyHtml,
       note: 'Contributed through the Add an entry page'
     };
   }
 
-  /* Kept on this device until Finish */
+  /* Nothing is kept in the browser. Leaving the page asks first if anything has been written. */
   const isBox = (f) => $(f).type === 'checkbox' || $(f).type === 'radio';
-  function save() {
-    const d = { kind, pick };
-    FIELDS.forEach((f) => { d[f] = isBox(f) ? $(f).checked : $(f).value; });
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* private mode */ }
-  }
+  let dirty = false;
+  document.addEventListener('input', () => { dirty = true; });
+  window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   function clear() {
     FIELDS.forEach((f) => { if (isBox(f)) $(f).checked = false; else $(f).value = ''; });
-    try { localStorage.removeItem(KEY); } catch (e) { /* private mode */ }
+    $('creditAnon').checked = true;
+    $('story').innerHTML = '';
+    dirty = false;
   }
-  try {
-    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
-    if (TEXT[d.kind]) kind = d.kind;
-    if (d.pick && d.pick.listing) pick = d.pick;
-    FIELDS.forEach((f) => { if (f in d) { if (isBox(f)) $(f).checked = !!d[f]; else $(f).value = d[f]; } });
-  } catch (e) { /* ignore */ }
 
   // How the questions name the subject: a first name, or the place's name
   function shortName() {
@@ -502,7 +727,7 @@ sitemap: false
     $('died').placeholder = t.toPh || '';
     $('address').placeholder = t.addressPh || '';
     $('job').placeholder = t.jobPh || '';
-    $('story').placeholder = pick && ASK[kind] ? ASK[kind] : 'A few sentences is plenty.';
+    $('story').dataset.placeholder = pick && ASK[kind] ? ASK[kind] : 'A few sentences is plenty.';
     $('jobBox').hidden = !t.jobPh;
     document.querySelectorAll('[data-pick-only]').forEach((el) => { el.hidden = pick === null; });
     $('moreLine').hidden = pick !== null;
@@ -512,19 +737,24 @@ sitemap: false
     $('creditAs').textContent = $('creditNamed').checked ? 'to me by the name above' : 'as “Community Contribution”';
     $('otherBox').hidden = !$('srcOther').checked;
     document.querySelectorAll('.kind').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+    // The advanced editor's headings while switching are the slides' questions
+    document.querySelectorAll('#adv [data-q]').forEach((el) => { el.textContent = fill(t[el.dataset.q]); });
+  }
+
+  // The entry already on the site with this name, if there is one
+  async function takenBy(name) {
+    const file = fileNameOf(name);
+    if ((window.ENTRY_FILES || []).includes(file)) return file;
+    try {
+      const idx = await CGData.index();
+      return idx.files.flatMap((f) => f.linked || []).find((id) => fileNameOf(id) === file) || '';
+    } catch (e) { return ''; /* the editors will catch a clash */ }
   }
 
   async function problem(step) {
     if (step === 'name') {
-      const file = fileNameOf(val('name'));
-      if (!file) return { el: 'nameProblem', focus: 'name', text: 'Add a name.' };
-      let taken = (window.ENTRY_FILES || []).includes(file) ? file : '';
-      if (!taken) {
-        try {
-          const idx = await CGData.index();
-          taken = idx.files.flatMap((f) => f.linked || []).find((id) => fileNameOf(id) === file) || '';
-        } catch (e) { /* the editors will catch a clash */ }
-      }
+      if (!fileNameOf(val('name'))) return { el: 'nameProblem', focus: 'name', text: 'Add a name.' };
+      const taken = await takenBy(val('name'));
       if (taken) return { el: 'nameProblem', focus: 'name', text: `${val('name')} is already on the site. `, link: `civic?id=${encodeURIComponent(taken)}` };
       if (pick && !nudged.has('name') && (val('name') === pick.name || val('job') === pick.job)) {
         nudged.add('name');
@@ -568,8 +798,7 @@ sitemap: false
     // After a pick, the story starts with what the listing says; it's written once, so it can be cleared
     if (step === 'story' && pick && !pick.starter && !val('story')) {
       pick.starter = starterOf(pick);
-      $('story').value = pick.starter;
-      save();
+      $('story').textContent = pick.starter;
     }
     if (step === 'check') {
       $('pvEntry').innerHTML = TEIEntry.render(TEIEntry.build(collect()));
@@ -615,10 +844,11 @@ sitemap: false
     $('stepOf').textContent = at >= 0 ? `Step ${[...asked].slice(0, at + 1).filter((l) => used.has(l)).length} of ${asked.filter((l) => used.has(l)).length}: ${label(slide.dataset.label)}` : '';
     window.scrollTo({ top: 0 });
     const focus = step === 'kind' ? (slide.querySelector('[aria-pressed="true"]') || slide.querySelector('.kind'))
-      : step === 'you' ? null : slide.querySelector('input, textarea');
+      : step === 'you' ? null : slide.querySelector('input, textarea, [contenteditable]');
     (focus || slide.querySelector('h1')).focus({ preventScroll: true });
     // Typing carries on after the first line of the story
-    if (step === 'story') { const end = $('story').value.length; $('story').setSelectionRange(end, end); }
+    if (step === 'story') caretToEnd($('story'));
+    refreshMode();
   }
 
   // On a slide where everything can be left blank, Next reads Skip until something is typed
@@ -633,16 +863,17 @@ sitemap: false
 
   // Sends the entry the same way the contribution form does
   let sending = false;
-  async function send() {
+  // From the Check slide (nextBtn, sendProblem) or the advanced editor (advSend, advProblem)
+  async function send(btn = 'nextBtn', problemEl = 'sendProblem') {
     if (!ENDPOINT) { $('doneNote').textContent = 'Preview only: nothing was sent.'; return true; }
     if (sending) return false;
     const entry = collect();
     const xml = TEIEntry.build(entry);
     const bad = TEIEntry.check(entry).find((c) => c.level === 'error');
-    if (bad) { showProblem({ el: 'sendProblem', focus: 'nextBtn', text: bad.text }); return false; }
+    if (bad) { showProblem({ el: problemEl, focus: btn, text: bad.text }); return false; }
     sending = true;
-    $('nextBtn').disabled = true;
-    $('nextBtn').textContent = 'Sending…';
+    $(btn).disabled = true;
+    $(btn).textContent = 'Sending…';
     showProblem(null);
     try {
       const res = await fetch(ENDPOINT, {
@@ -651,7 +882,7 @@ sitemap: false
         body: JSON.stringify({
           formVersion: 3, xml, targetId: '', website: $('website').value,
           // Goes to the private submissions sheet only, never into the entry
-          contact: val('contact'),
+          contact: model().contact,
           // Links the listing to the entry once it's accepted
           records: pick ? [pick.id] : [],
           newEntry: true
@@ -661,12 +892,12 @@ sitemap: false
       if (result.status !== 'success') throw new Error(result.message || 'It wasn\'t accepted.');
       return true;
     } catch (err) {
-      showProblem({ el: 'sendProblem', focus: 'nextBtn', text: `Didn't send: ${err.message} Please try again.` });
+      showProblem({ el: problemEl, focus: btn, text: `Didn't send: ${err.message} Please try again.` });
       return false;
     } finally {
       sending = false;
-      $('nextBtn').disabled = false;
-      nextLabel();
+      $(btn).disabled = false;
+      if (btn === 'nextBtn') nextLabel(); else $(btn).textContent = 'Send';
     }
   }
 
@@ -697,7 +928,6 @@ sitemap: false
   document.querySelectorAll('.kind').forEach((b) => b.addEventListener('click', () => {
     kind = b.dataset.kind;
     pick = null;
-    save();
     show(route()[1]);
   }));
   /* ---------- "Give me ideas…": four listings from the directories ---------- */
@@ -778,12 +1008,11 @@ sitemap: false
         kind = rec.kind;
         pick = { ...rec };
         nudged.clear();
-        $('story').value = '';
+        $('story').innerHTML = '';
         $('name').value = rec.name;
         $('job').value = rec.job;
         $('address').value = rec.address;
         $('born').value = ''; $('died').value = '';
-        save();
         show(route()[1]);
       });
       return b;
@@ -814,8 +1043,7 @@ sitemap: false
     if (e.key === 'Enter' && e.target.matches('input[type="text"]')) { e.preventDefault(); next(); }
   });
   form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('input', () => { save(); nextLabel(); PROBLEMS.forEach((id) => { $(id).hidden = true; }); });
-  form.addEventListener('change', save);
+  form.addEventListener('input', () => { nextLabel(); PROBLEMS.forEach((id) => { $(id).hidden = true; }); });
   // Ticking Trove or Other opens its box
   ['creditAnon', 'creditNamed'].forEach((id) => $(id).addEventListener('change', () => {
     applyText();
@@ -826,18 +1054,488 @@ sitemap: false
   const SRC = ['srcMemory', 'srcTrove', 'srcOther'];
   SRC.forEach((id) => $(id).addEventListener('change', () => {
     if ($(id).checked) SRC.filter((o) => o !== id).forEach((o) => { $(o).checked = false; });
-    save();
   }));
-  // Carries what's been written so far into the contribution form (read by _layouts/form.html)
-  $('toForm').addEventListener('click', () => {
-    try { sessionStorage.setItem('cg-wizard-handoff', JSON.stringify({ xml: TEIEntry.build(collect()), contact: val('contact') })); } catch (e) { /* the form opens empty */ }
-  });
   ['srcTrove', 'srcOther'].forEach((id) => $(id).addEventListener('change', () => {
     applyText();
     nextLabel();
     const box = $(id === 'srcTrove' ? 'trove' : 'other');
     if ($(id).checked) box.focus();
   }));
+  /* ---------- Formatting in the story: italic, bold and links, in both modes ---------- */
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* the browser's own */ }
+  function caretToEnd(box) {
+    const r = document.createRange();
+    r.selectNodeContents(box);
+    r.collapse(false);
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+  // The story as HTML for the entry builder, which keeps paragraphs, <i>/<b> and links
+  // Words typed straight into the box, outside any paragraph, are wrapped in one, as the builder reads each top-level node as a paragraph
+  function storyHtml(id) {
+    const box = $(id);
+    if (!box.innerText.trim()) return '';
+    const out = document.createElement('div');
+    let para = null;
+    [...box.childNodes].forEach((n) => {
+      if (n.nodeType === 1 && /^(P|DIV|UL|OL|BLOCKQUOTE|H[1-6])$/.test(n.tagName)) { para = null; out.append(n.cloneNode(true)); return; }
+      if (n.nodeType === 1 && n.tagName === 'BR') { para = null; return; }
+      if (!para) { para = document.createElement('p'); out.append(para); }
+      para.append(n.cloneNode(true));
+    });
+    return out.innerHTML;
+  }
+  document.querySelectorAll('[data-editor]').forEach((wrap) => {
+    const box = wrap.querySelector('.rich-text');
+    const linkRow = wrap.querySelector('.rich-link');
+    const linkIn = linkRow.querySelector('input');
+    let saved = null;
+    const changed = () => box.dispatchEvent(new Event('input', { bubbles: true }));
+    // A button press keeps the words chosen in the box
+    wrap.querySelector('.rich-bar').addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+    wrap.querySelector('.rich-bar').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const sel = getSelection();
+      const inBox = sel.rangeCount && box.contains(sel.anchorNode);
+      if (!inBox) { box.focus(); caretToEnd(box); }
+      if (b.dataset.cmd === 'link') {
+        saved = getSelection().getRangeAt(0).cloneRange();
+        linkRow.hidden = false;
+        linkIn.value = '';
+        linkIn.focus();
+        return;
+      }
+      document.execCommand(b.dataset.cmd);
+      changed();
+    });
+    const closeLink = () => {
+      linkRow.hidden = true;
+      box.focus();
+      if (saved) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(saved); }
+      saved = null;
+    };
+    linkRow.querySelector('.rich-add').addEventListener('click', () => {
+      const url = linkIn.value.trim();
+      const range = saved;
+      closeLink();
+      if (!range || !isUrl(url)) return;
+      // Chosen words become the link; with none chosen, the address itself is added as one
+      if (range.collapsed) document.execCommand('insertHTML', false, `<a href="${esc(url)}">${esc(url)}</a>`);
+      else document.execCommand('createLink', false, url);
+      changed();
+    });
+    linkRow.querySelector('.rich-cancel').addEventListener('click', closeLink);
+    linkIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); linkRow.querySelector('.rich-add').click(); }
+      if (e.key === 'Escape') { e.preventDefault(); closeLink(); }
+    });
+    // Pasted text comes in plain, so nothing the entry can't hold gets in
+    box.addEventListener('paste', (e) => {
+      e.preventDefault();
+      document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+    });
+    box.addEventListener('drop', (e) => e.preventDefault());
+    // An emptied box shows its placeholder again
+    box.addEventListener('input', () => { if (!box.innerText.trim() && !box.querySelector('a')) box.innerHTML = ''; });
+  });
+
+  /* ---------- Simple and advanced modes ----------
+     One page, two views of the same answers. Switching reads the answers out of
+     one view (fromSimple, fromAdv), as a plain object, and writes them into the
+     other (renderAdv, toSimpleFields). Nothing is sent or stored to switch. */
+  let mode = 'simple';
+  let busy = false;
+  let returnStep = '';
+  let snap = '';
+  const ALL = ['kind', 'title', 'summary', 'story', 'sources', 'dates', 'places', 'job', 'names', 'chron', 'you'];
+  const DATED = ['dates', 'places', 'job'];
+  const secEl = (k) => document.querySelector(`#adv [data-sec="${k}"]`);
+  // Where each slide lands in the advanced editor
+  const LAND = { kind: 'kind', about: 'title', name: 'title', life: 'places', years: 'dates', sources: 'sources', story: 'story', you: 'you' };
+  const model = () => (mode === 'advanced' ? fromAdv() : fromSimple());
+
+  function fromSimple() {
+    const src = $('srcTrove').checked && val('trove') ? [val('trove')] : $('srcOther').checked && val('other') ? [val('other')] : [];
+    return {
+      kind, name: val('name'), summary: '', storyHtml: storyHtml('story'),
+      memory: $('srcMemory').checked, sources: src,
+      born: val('born'), died: val('died'), approx: false,
+      places: val('address') ? [val('address')] : [], jobs: val('job') ? [val('job')] : [],
+      otherNames: [], chron: [],
+      named: $('creditNamed').checked, author: val('author'), licence: $('licence').checked, contact: val('contact')
+    };
+  }
+  function fromAdv() {
+    return {
+      kind, name: val('aTitle'), summary: $('aSummary').value.trim(), storyHtml: storyHtml('aStory'),
+      memory: $('aMemory').checked, sources: rowValues('aSources'),
+      born: val('aFrom'), died: val('aTo'), approx: $('aApprox').checked,
+      places: rowValues('aPlaces'), jobs: rowValues('aJobs'),
+      otherNames: rowValues('aNames'), chron: rowValues('aChron'),
+      named: $('aNamed').checked, author: val('aAuthor'), licence: $('aLicence').checked, contact: val('aContact')
+    };
+  }
+  // What the slides can show, to tell whether the advanced editor changed any of it
+  const simpleKey = (m) => JSON.stringify([m.kind, m.name, m.storyHtml, m.memory, m.sources, m.born, m.died, m.places, m.jobs, m.named, m.author, m.licence, m.contact]);
+
+  function toSimpleFields(m) {
+    $('name').value = m.name;
+    $('born').value = m.born;
+    $('died').value = m.died;
+    $('address').value = m.places[0] || '';
+    $('job').value = m.jobs[0] || '';
+    $('story').innerHTML = m.storyHtml;
+    ['srcMemory', 'srcTrove', 'srcOther'].forEach((id) => { $(id).checked = false; });
+    $('trove').value = '';
+    $('other').value = '';
+    if (m.memory) $('srcMemory').checked = true;
+    else if (m.sources[0] && isTrove(m.sources[0])) { $('srcTrove').checked = true; $('trove').value = m.sources[0]; }
+    else if (m.sources[0]) { $('srcOther').checked = true; $('other').value = m.sources[0]; }
+    $('creditNamed').checked = m.named;
+    $('creditAnon').checked = !m.named;
+    $('author').value = m.author;
+    $('licence').checked = m.licence;
+    $('contact').value = m.contact;
+  }
+
+  // Rows in the advanced editor: sources, addresses, occupations, other names, events
+  const ROWS = {
+    source: () => [{ k: 'v', label: 'Source', ph: 'A link, or where you found it' }],
+    place: () => [{ k: 'v', label: 'Address', ph: 'e.g. 16 Pelham Street, 1875–1881' }],
+    job: () => [{ k: 'v', label: (TEXT[kind] || TEXT.person).jobLabel || 'Occupation', ph: '' }],
+    name: () => [{ k: 'v', label: 'Other name', ph: 'e.g. Ellen Murphy' }],
+    event: () => [{ k: 'date', label: 'Date', ph: 'e.g. 1875', cls: 'date' }, { k: 'event', label: 'What happened', ph: 'e.g. Takes over the licence' }]
+  };
+  function addRow(list, value) {
+    const fields = ROWS[list.dataset.rows]();
+    const row = document.createElement('div');
+    row.className = 'row';
+    fields.forEach((f) => {
+      const input = document.createElement('input');
+      input.type = 'text';
+      if (f.cls) input.className = f.cls;
+      input.dataset.k = f.k;
+      input.placeholder = f.ph;
+      input.setAttribute('aria-label', f.label);
+      input.value = (value && typeof value === 'object' ? value[f.k] : value) || '';
+      row.append(input);
+    });
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'rm';
+    rm.textContent = '✕';
+    rm.setAttribute('aria-label', `Remove this ${fields[fields.length - 1].label.toLowerCase()}`);
+    rm.addEventListener('click', () => {
+      const near = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      (near ? near.querySelector('input') : list.nextElementSibling).focus();
+      refreshMode();
+    });
+    row.append(rm);
+    list.append(row);
+    return row;
+  }
+  function rowValues(id) {
+    const event = $(id).dataset.rows === 'event';
+    return [...$(id).children].map((row) => (event
+      ? { date: row.querySelector('[data-k="date"]').value.trim(), event: row.querySelector('[data-k="event"]').value.trim() }
+      : row.querySelector('input').value.trim())).filter((v) => (event ? v.date || v.event : v));
+  }
+  function setRows(id, values, blank) {
+    $(id).replaceChildren();
+    values.forEach((v) => addRow($(id), v));
+    if (!values.length && blank) addRow($(id), '');
+  }
+  document.querySelectorAll('#adv [data-add]').forEach((b) => b.addEventListener('click', () => {
+    addRow($(b.dataset.add), '').querySelector('input').focus();
+  }));
+
+  function renderAdv(m) {
+    $('aTitle').value = m.name;
+    $('aSummary').value = m.summary;
+    $('aStory').innerHTML = m.storyHtml;
+    $('aMemory').checked = m.memory;
+    setRows('aSources', m.sources, !m.memory);
+    $('aFrom').value = m.born;
+    $('aTo').value = m.died;
+    $('aApprox').checked = m.approx;
+    setRows('aPlaces', m.places, true);
+    setRows('aJobs', m.jobs, true);
+    setRows('aNames', m.otherNames, false);
+    setRows('aChron', m.chron, false);
+    $('aNamed').checked = m.named;
+    $('aAnon').checked = !m.named;
+    $('aAuthor').value = m.author;
+    $('aAuthorBox').hidden = !m.named;
+    $('aLicence').checked = m.licence;
+    $('aContact').value = m.contact;
+    $('advPreview').hidden = true;
+    $('advProblem').hidden = true;
+    advKind();
+  }
+  // A topic has no dates, addresses or occupations, as on the slides
+  function advKind() {
+    document.querySelectorAll('#adv .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.kind === kind)));
+    DATED.forEach((k) => { secEl(k).hidden = kind === 'topic'; });
+    applyText();
+  }
+  document.querySelectorAll('#adv .chip').forEach((c) => c.addEventListener('click', () => {
+    kind = c.dataset.kind;
+    advKind();
+    refreshMode();
+  }));
+  ['aAnon', 'aNamed'].forEach((id) => $(id).addEventListener('change', () => {
+    $('aAuthorBox').hidden = !$('aNamed').checked;
+    if ($('aNamed').checked) $('aAuthor').focus();
+  }));
+
+  const textOf = (html) => new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html').body.textContent.trim();
+  function filledOf(m) {
+    return {
+      kind: !!m.kind, title: !!m.name, summary: !!m.summary, story: !!textOf(m.storyHtml),
+      sources: m.memory || m.sources.length > 0, dates: !!(m.born || m.died) || m.approx,
+      places: m.places.length > 0, job: m.jobs.length > 0, names: m.otherNames.length > 0, chron: m.chron.length > 0,
+      you: m.named || m.licence || !!m.contact
+    };
+  }
+  // Only the type chosen, or nothing at all: the switch is instant
+  function nothingFilled(m) {
+    const f = filledOf(m);
+    return ALL.every((k) => k === 'kind' || !f[k] || (m.kind === 'topic' && DATED.includes(k)));
+  }
+  // What the advanced editor holds that the slides can't show. While there's any, simple mode is locked.
+  function blockers(m) {
+    const out = [];
+    const dated = m.kind !== 'topic';
+    if (m.summary) out.push('the one-sentence summary');
+    if ((m.memory ? 1 : 0) + m.sources.length > 1) out.push('more than one source');
+    if (dated && m.approx) out.push('approximate dates');
+    if (dated && m.places.length > 1) out.push('more than one address');
+    if (dated && m.jobs.length > 1) out.push(m.kind === 'person' ? 'more than one occupation' : 'more than one use');
+    if (m.otherNames.length) out.push('other names');
+    if (m.chron.length) out.push('the chronology');
+    return out;
+  }
+  const listOf = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+  function refreshMode() {
+    const slide = route()[current];
+    $('modeBox').hidden = mode === 'simple' && !!slide && slide.dataset.step === 'done';
+    const b = mode === 'advanced' ? blockers(fromAdv()) : [];
+    $('modeBtn').textContent = mode === 'advanced' ? 'Simple mode' : 'Advanced editor';
+    $('modeBtn').classList.toggle('on', mode === 'advanced');
+    $('modeBtn').disabled = busy;
+    // Still focusable, so the reason beside it is read out
+    $('modeBtn').setAttribute('aria-disabled', String(b.length > 0));
+    $('modeWhy').hidden = !b.length;
+    $('modeWhy').textContent = b.length ? `Simple mode can’t show ${listOf(b)}. Clear ${b.length === 1 ? 'it' : 'them'} to switch back.` : '';
+  }
+  $('adv').addEventListener('input', () => { refreshMode(); $('advProblem').hidden = true; });
+  $('adv').addEventListener('change', refreshMode);
+
+  /* The switch, in slow stages behind "One moment please…":
+     to advanced: the answers come in one by one under the slides' questions,
+     the questions turn into the advanced labels, the empty sections come in;
+     back: the same, in reverse. Milliseconds: */
+  const T = { lead: 900, step: 450, fadeIn: 900, pauseA: 1500, label: 1100, pauseB: 1500, newStep: 300, newIn: 1000, pauseC: 1200, out: 400 };
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const page = () => [$('steps'), $('refCard'), form, $('adv'), document.querySelector('.foot')];
+  const say = (text) => { $('modeSaid').textContent = text; };
+  const stage = (text) => { $('waitStage').textContent = text; };
+  async function veil(on) {
+    if (on) {
+      page().forEach((el) => { el.inert = true; });
+      $('veil').hidden = $('wait').hidden = false;
+      void $('veil').offsetWidth;
+      $('veil').classList.add('on');
+      $('wait').classList.add('on');
+      $('wait').tabIndex = -1;
+      $('wait').focus({ preventScroll: true });
+    } else {
+      $('veil').classList.remove('on');
+      $('wait').classList.remove('on');
+      await pause(reduced() ? 0 : T.out);
+      $('veil').hidden = $('wait').hidden = true;
+      page().forEach((el) => { el.inert = false; });
+    }
+  }
+  // Each section is an answer (filled) or new (empty); each waits for the ones before it
+  function arrange(m, back) {
+    const f = filledOf(m);
+    const shown = ALL.filter((k) => !secEl(k).hidden);
+    const full = shown.filter((k) => f[k]);
+    const empty = shown.filter((k) => !f[k]);
+    shown.forEach((k) => {
+      const list = f[k] ? full : empty;
+      const i = list.indexOf(k);
+      secEl(k).classList.toggle('filled', f[k]);
+      secEl(k).classList.toggle('empty', !f[k]);
+      secEl(k).style.setProperty('--d', `${(back ? list.length - 1 - i : i) * (f[k] ? T.step : T.newStep)}ms`);
+    });
+    return { full: full.length, empty: empty.length };
+  }
+  function enter(which) {
+    mode = which;
+    [$('steps'), form, $('refCard')].forEach((el) => el.classList.remove('fading'));
+    if (which === 'advanced') {
+      form.hidden = $('steps').hidden = true;
+      $('adv').hidden = false;
+      $('adv').className = 'adv steady gathered labelled expanded';
+      ALL.forEach((k) => { secEl(k).classList.remove('filled', 'empty'); secEl(k).style.removeProperty('--d'); });
+      $('refCard').hidden = !pick;
+    } else {
+      $('adv').hidden = true;
+      form.hidden = $('steps').hidden = false;
+    }
+    refreshMode();
+  }
+  function landIn(step) {
+    const sec = LAND[step] && secEl(LAND[step]);
+    const at = sec && !sec.hidden ? sec : $('advHead');
+    at.scrollIntoView({ block: 'start', behavior: 'auto' });
+    const field = at === sec ? sec.querySelector('input, textarea, [contenteditable], button') : null;
+    (field || $('advHead')).focus({ preventScroll: true });
+  }
+
+  async function toAdvanced() {
+    if (busy || mode !== 'simple') return;
+    const step = route()[current].dataset.step;
+    const m = fromSimple();
+    returnStep = step;
+    snap = simpleKey(m);
+    showProblem(null);
+    renderAdv(m);
+    if (nothingFilled(m)) {
+      enter('advanced');
+      landIn(step);
+      say('Switched to the advanced editor.');
+      return;
+    }
+    busy = true;
+    refreshMode();
+    window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+    stage('Gathering your answers');
+    await veil(true);
+    if (reduced()) {
+      await pause(700);
+    } else {
+      [$('steps'), form].forEach((el) => el.classList.add('fading'));
+      await pause(T.lead);
+      form.hidden = $('steps').hidden = true;
+      const adv = $('adv');
+      adv.className = 'adv';
+      const n = arrange(m, false);
+      adv.hidden = false;
+      $('refCard').hidden = !pick;
+      void adv.offsetWidth;
+      adv.classList.add('gathered');
+      await pause(Math.max(0, n.full - 1) * T.step + T.fadeIn + T.pauseA);
+      stage('Changing the headings');
+      adv.classList.add('labelled');
+      await pause(T.label + T.pauseB);
+      stage('Adding the advanced sections');
+      adv.classList.add('expanded');
+      await pause(Math.max(0, n.empty - 1) * T.newStep + T.newIn + T.pauseC);
+    }
+    enter('advanced');
+    await veil(false);
+    busy = false;
+    refreshMode();
+    landIn(step);
+    say('Switched to the advanced editor. Your answers are kept.');
+  }
+
+  async function toSimple() {
+    if (busy || mode !== 'advanced') return;
+    const m = fromAdv();
+    if (blockers(m).length) return;
+    // Back to the slide they left, or to Check if the advanced editor changed what the slides show
+    const changed = simpleKey(m) !== snap;
+    const back = () => {
+      toSimpleFields(m);
+      enter('simple');
+      const steps = route();
+      const to = !kind ? steps[0] : steps.find((sl) => sl.dataset.step === (changed ? 'check' : returnStep)) || steps[steps.length - 2];
+      show(to);
+    };
+    if (nothingFilled(m)) {
+      back();
+      say('Switched to simple mode.');
+      return;
+    }
+    busy = true;
+    refreshMode();
+    window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+    stage(reduced() ? 'Going back to simple mode' : 'Putting the advanced sections away');
+    await veil(true);
+    if (reduced()) {
+      await pause(700);
+      back();
+    } else {
+      const adv = $('adv');
+      const n = arrange(m, true);
+      adv.className = 'adv gathered labelled expanded';
+      void adv.offsetWidth;
+      await pause(T.lead);
+      adv.classList.remove('expanded');
+      await pause(Math.max(0, n.empty - 1) * T.newStep + T.newIn + T.pauseB);
+      stage('Changing the headings back');
+      adv.classList.remove('labelled');
+      await pause(T.label + T.pauseA);
+      stage('Returning your answers to their questions');
+      adv.classList.remove('gathered');
+      await pause(Math.max(0, n.full - 1) * T.step + T.fadeIn);
+      back();
+      [$('steps'), form].forEach((el) => el.classList.add('fading'));
+      void form.offsetWidth;
+      [$('steps'), form].forEach((el) => el.classList.remove('fading'));
+      window.scrollTo({ top: 0 });
+      await pause(700);
+    }
+    await veil(false);
+    busy = false;
+    refreshMode();
+    const slide = route()[current];
+    (slide.querySelector('h1')).focus({ preventScroll: true });
+    say('Switched to simple mode. Your answers are kept.');
+  }
+
+  $('modeBtn').addEventListener('click', () => {
+    if ($('modeBtn').getAttribute('aria-disabled') === 'true') return;
+    if (mode === 'simple') toAdvanced(); else toSimple();
+  });
+  $('toAdv').addEventListener('click', toAdvanced);
+
+  // Sending from the advanced editor: the same checks as the slides, then the same message
+  async function advProblem(m) {
+    if (!fileNameOf(m.name)) return { el: 'advProblem', focus: 'aTitle', text: 'Add a name for the entry.' };
+    const taken = await takenBy(m.name);
+    if (taken) return { el: 'advProblem', focus: 'aTitle', text: `${m.name} is already on the site. `, link: `civic?id=${encodeURIComponent(taken)}` };
+    if (!textOf(m.storyHtml) && !m.summary) return { el: 'advProblem', focus: 'aStory', text: 'Write a sentence or two.' };
+    if (m.named && !m.author) return { el: 'advProblem', focus: 'aAuthor', text: 'Add your name, or choose Anonymous.' };
+    if (!m.licence) return { el: 'advProblem', focus: 'aLicence', text: 'Tick the licence box to send.' };
+    if (!m.contact) return { el: 'advProblem', focus: 'aContact', text: 'Add an email or phone number.' };
+    return null;
+  }
+  $('advSend').addEventListener('click', async () => {
+    const p = await advProblem(fromAdv());
+    showProblem(p);
+    if (p || !(await send('advSend', 'advProblem'))) return;
+    // Sent: the thank-you slide, straight away
+    clear();
+    enter('simple');
+    show(route().find((sl) => sl.dataset.step === 'done'));
+  });
+  $('advPreviewBtn').addEventListener('click', () => {
+    $('advPreview').innerHTML = TEIEntry.render(TEIEntry.build(collect()));
+    $('advPreview').querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+    $('advPreview').hidden = false;
+    $('advPreview').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+  });
+
   show(slides[0]);
   // wizard?try (the link to share) opens "Try these…" straight away
   if (new URLSearchParams(location.search).has('try') && !kind) $('unsureBtn').click();
