@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://historicalesque.github.io/carlton/schema/carlton.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" type="person" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Meenan, Mrs F.</title>
+        <respStmt key="community">
+          <resp>Credited as</resp>
+          <name>Community Contribution</name>
+        </respStmt>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Carlton Common Ground</publisher>
+        <idno type="entry">Meenan-Mrs-F</idno>
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <listBibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1945">Sands &amp; McDougall Directory, 1945, p. 221: 579 Meenan, Mrs F., drsmkr</ref></bibl>
+        </listBibl>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc status="draft">
+      <change when="2026-12-16" type="created">Contributed through the Add an entry page.</change>
+    </revisionDesc>
+  </teiHeader>
+  <standOff>
+    <listPerson>
+      <person xml:id="subject">
+        <persName type="main"><forename>Meenan, Mrs</forename><surname>F.</surname></persName>
+        <occupation>Dressmaker</occupation>
+        <residence>
+          <placeName>579 Swanston Street</placeName>
+        </residence>
+      </person>
+    </listPerson>
+  </standOff>
+  <text>
+    <body>
+      <div type="detail">
+        <p>Mrs F. Meenan, dressmaker, is listed at 579 Swanston Street in the 1945 directory.</p>
+      </div>
+    </body>
+  </text>
+</TEI>
