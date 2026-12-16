@@ -132,7 +132,7 @@ Tracked in roadmap §4: fixed lists for `div`, `state` and `relation` types, a r
 The Sands & McDougall directory and electoral-roll records. One file per source and year, each a JSON list with one record per line:
 
 ```
-_data/directory/1857.json … 1945.json        (38 files, 26,522 records)
+_data/directory/1857.json … 1945.json        (43 files, 32,151 records)
 _data/electoral-roll/1905.json, 1919.json, 1928.json    (3 files, 3,235 records)
 ```
 
