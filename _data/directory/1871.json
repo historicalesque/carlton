@@ -275,7 +275,7 @@
 {"entityID":"James Diggen","source":"Directory","year":1871,"pages":"80","listing":"81 Diggen, James","street":"Bouverie Street","type":"Place","kind":"person","cardinality":"West"},
 {"entityID":160411,"source":"Directory","year":1871,"pages":"80","listing":"83 Vacant","street":"Bouverie Street","type":"Place","kind":"place","cardinality":"West"},
 {"entityID":"John McIvor","source":"Directory","year":1871,"pages":"80","listing":"87 McIvor, John","street":"Bouverie Street","type":"Place","kind":"person","cardinality":"West"},
-{"entityID":"William Anderson (89 Bouverie Street)","source":"Directory","year":1871,"pages":"80","listing":"89 Anderson, William","street":"Bouverie Street","type":"Place","kind":"person","cardinality":"West"},
+{"entityID":"William Anderson (89 Bouverie Street)","source":"Directory","year":1871,"pages":"80","listing":"89 Anderson, William","street":"Bouverie Street","type":"Place","kind":"person","cardinality":"West","lat":-37.803773,"lng":144.961694,"coordConfidence":"low","coordSource":"MMBW detail plan 1177 (c. 1895)","coordNote":"same listing as in 1887, placed there by: same name on this street in every directory from 1887 to 1890, where it is No. 119"},
 {"entityID":"Alfred Webb","source":"Directory","year":1871,"pages":"80","listing":"91 Webb, Alfred","street":"Bouverie Street","type":"Place","kind":"person","cardinality":"West"},
 {"entityID":"Edward A. Parry (93 Bouverie Street)","source":"Directory","year":1871,"pages":"80","listing":"93 Parry, Edward A.","street":"Bouverie Street","type":"Place","kind":"person","cardinality":"West"},
 {"entityID":"John Little","source":"Directory","year":1871,"pages":"80","listing":"95 Little, John","street":"Bouverie Street","type":"Place","kind":"person","cardinality":"West"},
