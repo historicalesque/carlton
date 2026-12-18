@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://historicalesque.github.io/carlton/schema/carlton.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" type="unknown" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Berkley Street</title>
+        <respStmt key="community">
+          <resp>Credited as</resp>
+          <name>Community Contribution</name>
+        </respStmt>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Carlton Common Ground</publisher>
+        <idno type="entry">Berkley-Street</idno>
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <p>Contributed through the website.</p>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc status="draft">
+      <change when="2026-12-01" type="created">Contributed through the contribution form.</change>
+    </revisionDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div type="detail">
+        <p>Berkley Street runs south of Grattan street and ends at an intersection with Leicester Street. In 1945 from south of Grattan Street, Berkley Street intersects with Haymarket Lane, Pelham Street, Queensberry Street, and Leicester Street.</p>
+      </div>
+    </body>
+  </text>
+</TEI>
