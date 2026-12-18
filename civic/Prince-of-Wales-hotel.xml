@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://historicalesque.github.io/carlton/schema/carlton.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" type="unknown" xml:lang="en">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>Prince of Wales hotel</title>
+        <respStmt key="community">
+          <resp>Credited as</resp>
+          <name>Community Contribution</name>
+        </respStmt>
+      </titleStmt>
+      <publicationStmt>
+        <publisher>Carlton Common Ground</publisher>
+        <idno type="entry">Prince-of-Wales-hotel</idno>
+        <availability>
+          <licence target="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</licence>
+        </availability>
+      </publicationStmt>
+      <sourceDesc>
+        <listBibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1870">Sands &amp; McDougall Directory, 1870, p. 77: Prince of Wales hotel, O'Rourke, John</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1871">Sands &amp; McDougall Directory, 1871, p. 80: Prince of Wales hotel, O'Rourke, John</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1872">Sands &amp; McDougall Directory, 1872, p. 85: Prince of Wales hotel, Heney, Thomas</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1873">Sands &amp; McDougall Directory, 1873, p. 89: Prince of Wales hotel, Henry, Thomas</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1874">Sands &amp; McDougall Directory, 1874, p. 88: Prince of Wales hotl, Haney, Thomas</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1875">Sands &amp; McDougall Directory, 1875, p. 90: Prince of Wales hotel, O'Reilly, Peter</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1876">Sands &amp; McDougall Directory, 1876, p. 63: Prince of Wales hotel, O'Reilly, Peter</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1877">Sands &amp; McDougall Directory, 1877, p. 63: Prince of Wales hotel, Macdonald, Simon</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1878">Sands &amp; McDougall Directory, 1878, p. 63: Prince of Wales hotel, Patterson, K.</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1879">Sands &amp; McDougall Directory, 1879, p. 63: Prince of Wales hotel, Bourke, J.</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1880">Sands &amp; McDougall Directory, 1880, p. 64: Prince of Wales hotel, Biggs, George</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1885">Sands &amp; McDougall Directory, 1885, p. 88: Prince of Wales hotel—Agnew, Miss Bridget M.</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1890">Sands &amp; McDougall Directory, 1890, p. 121: 217 Prince of Wales hotel—Kernick, William</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1895">Sands &amp; McDougall Directory, 1895, p. 139: 219 Prince of Wales hotel—Mulcahy, Maurice</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1900">Sands &amp; McDougall Directory, 1900, p. 173: 219 Prince of Wales htl-Collins, Pat. J.</ref></bibl>
+          <bibl><ref target="civic?id=Sands-McDougall-Directory-1905">Sands &amp; McDougall Directory, 1905, p. 179: 219 Prince of Wales htl—Lloyd, M. E.</ref></bibl>
+        </listBibl>
+      </sourceDesc>
+    </fileDesc>
+    <revisionDesc status="draft">
+      <change when="2026-12-01" type="created">Contributed through the contribution form.</change>
+    </revisionDesc>
+  </teiHeader>
+  <text>
+    <body>
+      <div type="detail">
+        <p>The Prince of Wales hotel stood prominently between the intersection of Bouverie Street and Prince of Wales Place.</p>
+      </div>
+    </body>
+  </text>
+</TEI>
